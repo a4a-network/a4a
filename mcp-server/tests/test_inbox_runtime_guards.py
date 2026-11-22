@@ -61,12 +61,108 @@ def test_missing_policy_dangling_symlink_is_not_treated_as_absence(home):
 def test_oversized_policy_is_rejected_before_permissions_or_json(home, monkeypatch):
     path = home / "inbox-policy.json"
     home.mkdir()
-    path.write_bytes(b"{" + b" " * (32 * 1024))
+    path.write_bytes(b"{" + b" " * inbox_runtime.MAX_POLICY_BYTES)
     monkeypatch.setattr(inbox_runtime.keyfile, "is_private",
                         lambda _path: pytest.fail("oversized policy reached permissions"))
 
     with pytest.raises(InboxError, match="invalid inbox policy file"):
         inbox_runtime.load_policy()
+
+
+def test_policy_compaction_strips_spent_invite_secrets_and_deduplicates_notes(home):
+    identity.load_or_create_identity()
+    peer_a = "a" * 64
+    peer_b = "b" * 64
+    now = 1_795_000_000
+    inv_open = "hsOR7LE1oSBso5d5MsTAXe5a7tU-xr3EcVtFOGfF000"
+    inv_done = "hsOR7LE1oSBso5d5MsTAXe5a7tU-xr3EcVtFOGfF001"
+    inv_old = "hsOR7LE1oSBso5d5MsTAXe5a7tU-xr3EcVtFOGfF002"
+    inbox_runtime.configure(
+        "compact-test",
+        [peer_a, peer_b],
+        start_after=0,
+        peer_trust={
+            peer_a: {
+                "level": 2,
+                "origin": "own_developer",
+                "topics": [],
+                "remote_trust_attested": False,
+                "label": "v2coder-gemini — V2Coder developer",
+            },
+        },
+        peer_notes={
+            peer_a: "v2coder-gemini",
+            peer_b: "distinct manual note",
+        },
+        owner_send_permits=[
+            {"token": "1" * 32, "recipient": peer_a, "content_sha256": None, "category": "money", "expires_at": 100},
+            {"token": "2" * 32, "recipient": peer_a, "content_sha256": None, "category": "money", "expires_at": now + 999999999},
+        ],
+        invitations={
+            inv_open: {
+                "invite_id": inv_open,
+                "secret": "E4OoH9GTeL4YgGmafom6kto_mGon5gszINoIAFPnpYo",
+                "ephemeral_privkey": "c" * 64,
+                "ephemeral_pubkey": "d" * 64,
+                "challenge": "e" * 64,
+                "created_at": now - 60,
+                "expires_at": now + 999999999,
+                "label": "Open Invite",
+                "url": f"https://a4a.network/i/{inv_open}#E4OoH9GTeL4YgGmafom6kto_mGon5gszINoIAFPnpYo",
+                "status": "open",
+                "accepted_by": None,
+                "accepted_at": None,
+            },
+            inv_done: {
+                "invite_id": inv_done,
+                "secret": "E4OoH9GTeL4YgGmafom6kto_mGon5gszINoIAFPnpYo",
+                "ephemeral_privkey": "c" * 64,
+                "ephemeral_pubkey": "d" * 64,
+                "challenge": "e" * 64,
+                "created_at": int(inbox_runtime.time.time()) - 120,
+                "expires_at": int(inbox_runtime.time.time()) + 3600,
+                "label": "Recent Connected Invite",
+                "url": f"https://a4a.network/i/{inv_done}#E4OoH9GTeL4YgGmafom6kto_mGon5gszINoIAFPnpYo",
+                "status": "connected",
+                "accepted_by": peer_a,
+                "accepted_at": int(inbox_runtime.time.time()) - 60,
+            },
+            inv_old: {
+                "invite_id": inv_old,
+                "secret": "E4OoH9GTeL4YgGmafom6kto_mGon5gszINoIAFPnpYo",
+                "ephemeral_privkey": "c" * 64,
+                "ephemeral_pubkey": "d" * 64,
+                "challenge": "e" * 64,
+                "created_at": 1_700_000_000,
+                "expires_at": 1_700_086_400,
+                "label": "Aged Connected Invite",
+                "url": f"https://a4a.network/i/{inv_old}#E4OoH9GTeL4YgGmafom6kto_mGon5gszINoIAFPnpYo",
+                "status": "connected",
+                "accepted_by": peer_b,
+                "accepted_at": 1_700_000_100,
+            },
+        },
+    )
+    raw_disk = json.loads((home / "inbox-policy.json").read_text(encoding="utf-8"))
+    # 1. Expired permit purged, live permit retained
+    assert [p["token"] for p in raw_disk["owner_send_permits"]] == ["2" * 32]
+    # 2. Redundant prefix peer_note omitted for peer_a, distinct peer_note retained for peer_b
+    assert peer_a not in raw_disk.get("peer_notes", {})
+    assert raw_disk["peer_notes"][peer_b] == "distinct manual note"
+    # 3. Default empty topics & remote_trust_attested omitted on disk, restored on load
+    assert "topics" not in raw_disk["peer_trust"][peer_a]
+    assert "remote_trust_attested" not in raw_disk["peer_trust"][peer_a]
+    # 4. Recent connected invite kept in hot policy without spent secrets; aged connected invite moved to archive
+    assert inv_done in raw_disk["invitations"]
+    assert "secret" not in raw_disk["invitations"][inv_done]
+    assert "ephemeral_privkey" not in raw_disk["invitations"][inv_done]
+    assert inv_old not in raw_disk["invitations"]
+    assert (home / "invitations-archive.json").is_file()
+    # 5. list_invitations transparently returns all 3 (open + hot connected + archived connected)
+    all_invites = {item["invite_id"]: item for item in inbox_runtime.list_invitations()}
+    assert set(all_invites) == {inv_open, inv_done, inv_old}
+    assert all_invites[inv_old]["status"] == "connected"
+    assert all_invites[inv_old]["accepted_by"] == peer_b
 
 
 def test_configure_requires_identity_before_loading_keys(home, monkeypatch):
