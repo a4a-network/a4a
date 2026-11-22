@@ -1778,24 +1778,30 @@ class Agent:
 
     def _load_rest_ack_state(self) -> dict:
         st = getattr(self, "_rest_ack_state", None)
-        if isinstance(st, dict):
-            return st
-        st = {"cursors": {}, "covered_since": {}, "acks": {}}
+        if not isinstance(st, dict):
+            st = {"cursors": {}, "covered_since": {}, "acks": {}}
+            self._rest_ack_state = st
         fp = self._ack_cursor_file_path()
         if fp is not None and fp.is_file():
             try:
                 import json
-                raw = json.loads(fp.read_text(encoding="utf-8"))
-                if isinstance(raw, dict) and raw.get("pubkey") == self.pubkey:
-                    if isinstance(raw.get("cursors"), dict):
-                        st["cursors"] = raw["cursors"]
-                    if isinstance(raw.get("covered_since"), dict):
-                        st["covered_since"] = raw["covered_since"]
-                    if isinstance(raw.get("acks"), dict):
-                        st["acks"] = raw["acks"]
+                mtime = fp.stat().st_mtime
+                if mtime != getattr(self, "_rest_ack_state_mtime", None):
+                    raw = json.loads(fp.read_text(encoding="utf-8"))
+                    if isinstance(raw, dict) and raw.get("pubkey") == self.pubkey:
+                        for k, v in (raw.get("cursors") or {}).items():
+                            prev = st["cursors"].get(k)
+                            if not prev or (int(v[0]), str(v[1])) > (int(prev[0]), str(prev[1])):
+                                st["cursors"][k] = v
+                        for k, v in (raw.get("covered_since") or {}).items():
+                            prev_c = st["covered_since"].get(k)
+                            if prev_c is None or int(v) < int(prev_c):
+                                st["covered_since"][k] = int(v)
+                        if isinstance(raw.get("acks"), dict):
+                            st["acks"].update(raw["acks"])
+                    self._rest_ack_state_mtime = mtime
             except Exception:
                 pass
-        self._rest_ack_state = st
         return st
 
     def _save_rest_ack_state(self) -> None:
@@ -1903,7 +1909,7 @@ class Agent:
 
         async def _fetch_one(u: str) -> bool:
             try:
-                hist = InboxHistory(u, self.pubkey, limit=250, timeout=2.5)
+                hist = InboxHistory(u, self.pubkey)
                 prev_cur = st["cursors"].get(u)
                 prev_cov = st["covered_since"].get(u)
                 if (
