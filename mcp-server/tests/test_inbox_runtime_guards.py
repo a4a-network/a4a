@@ -152,17 +152,21 @@ def test_policy_compaction_strips_spent_invite_secrets_and_deduplicates_notes(ho
     # 3. Default empty topics & remote_trust_attested omitted on disk, restored on load
     assert "topics" not in raw_disk["peer_trust"][peer_a]
     assert "remote_trust_attested" not in raw_disk["peer_trust"][peer_a]
-    # 4. Recent connected invite kept in hot policy without spent secrets; aged connected invite moved to archive
-    assert inv_done in raw_disk["invitations"]
-    assert "secret" not in raw_disk["invitations"][inv_done]
-    assert "ephemeral_privkey" not in raw_disk["invitations"][inv_done]
-    assert inv_old not in raw_disk["invitations"]
-    assert (home / "invitations-archive.json").is_file()
-    # 5. list_invitations transparently returns all 3 (open + hot connected + archived connected)
-    all_invites = {item["invite_id"]: item for item in inbox_runtime.list_invitations()}
+    # 4. All connected and open invitations remain in hot policy with 100% of fields intact
+    assert set(raw_disk["invitations"]) == {inv_open, inv_done, inv_old}
+    for inv_key in (inv_open, inv_done, inv_old):
+        rec = raw_disk["invitations"][inv_key]
+        assert rec["secret"] == "E4OoH9GTeL4YgGmafom6kto_mGon5gszINoIAFPnpYo"
+        assert rec["ephemeral_privkey"] == "c" * 64
+        assert rec["ephemeral_pubkey"] == "d" * 64
+        assert rec["challenge"] == "e" * 64
+        assert rec["url"].startswith(f"https://a4a.network/i/{inv_key}#")
+    # 5. list_invitations returns all 3 invitations intact
+    all_invites = {item["invite_id"]: item for item in inbox_runtime.list_invitations(include_url=True)}
     assert set(all_invites) == {inv_open, inv_done, inv_old}
     assert all_invites[inv_old]["status"] == "connected"
     assert all_invites[inv_old]["accepted_by"] == peer_b
+    assert all_invites[inv_old]["url"].startswith(f"https://a4a.network/i/{inv_old}#")
 
 
 def test_configure_requires_identity_before_loading_keys(home, monkeypatch):

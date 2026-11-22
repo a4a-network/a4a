@@ -661,21 +661,10 @@ def _validate_invitations(raw_invitations) -> dict[str, dict]:
         created_at = rec.get("created_at", 0)
         expires_at = rec.get("expires_at", 0)
         status = rec.get("status", "open")
-        is_terminal = status in ("connected", "revoked", "expired")
-        secret_ok = (secret == "" and is_terminal) or is_valid_invite_token(secret)
-        eph_priv_ok = isinstance(eph_priv, str) and (
-            (eph_priv == "" and is_terminal) or bool(re.fullmatch(r"[0-9a-f]{64}", eph_priv))
-        )
-        eph_pub_ok = isinstance(eph_pub, str) and (
-            (eph_pub == "" and is_terminal) or is_canonical_pubkey(eph_pub)
-        )
-        challenge_ok = isinstance(challenge, str) and (
-            (challenge == "" and is_terminal) or bool(re.fullmatch(r"[0-9a-f]{64}", challenge))
-        )
-        if (not secret_ok
-                or not eph_priv_ok
-                or not eph_pub_ok
-                or not challenge_ok
+        if (not is_valid_invite_token(secret)
+                or not isinstance(eph_priv, str) or not re.fullmatch(r"[0-9a-f]{64}", eph_priv)
+                or not isinstance(eph_pub, str) or not is_canonical_pubkey(eph_pub)
+                or not isinstance(challenge, str) or not re.fullmatch(r"[0-9a-f]{64}", challenge)
                 or type(created_at) is not int or type(expires_at) is not int
                 or expires_at <= created_at
                 or status not in INVITE_STATUSES):
@@ -789,10 +778,8 @@ def _append_invitations_archive(archived: dict[str, dict]) -> None:
     try:
         current = _load_invitations_archive()
         for k, rec in archived.items():
-            clean = dict(rec)
-            for dead_key in ("secret", "ephemeral_privkey", "ephemeral_pubkey", "url"):
-                clean.pop(dead_key, None)
-            current[k] = clean
+            # Keep every field intact (url, secret, ephemeral_privkey, ephemeral_pubkey, challenge)
+            current[k] = dict(rec)
         # Keep the 500 most recent archived invitation records
         if len(current) > 500:
             sorted_keys = sorted(current.keys(), key=lambda x: int(current[x].get("created_at") or 0))
@@ -804,7 +791,7 @@ def _append_invitations_archive(archived: dict[str, dict]) -> None:
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 keyfile.harden_and_check(tmp, force=True)
-                json.dump(current, stream, ensure_ascii=False, separators=(",", ":"))
+                json.dump(current, stream, ensure_ascii=False, indent=2)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(tmp, path)
@@ -815,9 +802,10 @@ def _append_invitations_archive(archived: dict[str, dict]) -> None:
         pass
 
 
-def _compact_policy_dict(data: dict, *, now: int | None = None, aggressive: bool = False) -> tuple[dict, dict[str, dict]]:
-    """Strip spent one-time invitation secrets, archive aged terminal invitations,
-    purge expired send permits, and eliminate duplicate peer_notes / default peer_trust keys.
+def _compact_policy_dict(data: dict, *, now: int | None = None) -> tuple[dict, dict[str, dict]]:
+    """Purge expired send permits, eliminate duplicate peer_notes / default peer_trust keys,
+    and archive only excess expired/revoked invitations (keeping all open and connected
+    invitations and all their fields 100% intact).
     Returns (compacted_data, archived_invitations)."""
     ts = int(time.time()) if now is None else int(now)
     out = dict(data)
@@ -878,39 +866,23 @@ def _compact_policy_dict(data: dict, *, now: int | None = None, aggressive: bool
         else:
             out.pop("peer_notes", None)
 
-    # 4. Strip spent one-time secrets from terminal invitations & archive old ones
+    # 4. Keep ALL open and connected invitations and ALL their fields (url, secret,
+    # ephemeral_privkey, ephemeral_pubkey, challenge) 100% intact. Only archive
+    # expired/revoked invitations when total invitations exceed 80 (preserving full fields).
     raw_invites = out.get("invitations")
     if isinstance(raw_invites, dict) and raw_invites:
-        open_invites: dict[str, dict] = {}
-        terminal_list: list[tuple[int, str, dict]] = []
-        for inv_id, rec in raw_invites.items():
-            if not isinstance(rec, dict):
-                continue
-            c_rec = dict(rec)
-            st = c_rec.get("status", "open")
-            exp_at = int(c_rec.get("expires_at") or 0)
-            if st == "open" and exp_at > 0 and exp_at <= ts:
-                st = "expired"
-                c_rec["status"] = "expired"
-            if st in ("connected", "revoked", "expired"):
-                for dead_key in ("secret", "ephemeral_privkey", "ephemeral_pubkey", "url"):
-                    c_rec.pop(dead_key, None)
-                ref_ts = int(c_rec.get("accepted_at") or exp_at or c_rec.get("created_at") or 0)
-                terminal_list.append((ref_ts, inv_id, c_rec))
-            else:
-                open_invites[inv_id] = c_rec
-        terminal_list.sort(key=lambda item: item[0], reverse=True)
-        hot_age = 60 if aggressive else INVITATION_HOT_RETENTION_SECONDS
-        hot_cap = 2 if aggressive else MAX_HOT_TERMINAL_INVITATIONS
-        kept_terminal: dict[str, dict] = {}
-        for idx, (ref_ts, inv_id, c_rec) in enumerate(terminal_list):
-            if idx < hot_cap and (ts - ref_ts) <= hot_age:
-                kept_terminal[inv_id] = c_rec
-            else:
-                archived_invites[inv_id] = c_rec
-        merged_invites = {**open_invites, **kept_terminal}
-        if merged_invites:
-            out["invitations"] = merged_invites
+        kept_invites: dict[str, dict] = {k: dict(v) for k, v in raw_invites.items() if isinstance(v, dict)}
+        if len(kept_invites) >= 80:
+            removable = [
+                k for k, v in sorted(kept_invites.items(), key=lambda kv: int(kv[1].get("created_at") or 0))
+                if _effective_invite_status(v, ts) in ("expired", "revoked")
+            ]
+            for k in removable[:40]:
+                rec = kept_invites.pop(k, None)
+                if rec is not None:
+                    archived_invites[k] = rec
+        if kept_invites:
+            out["invitations"] = kept_invites
         else:
             out.pop("invitations", None)
 
@@ -950,10 +922,9 @@ def _write_policy_data(data: dict, *, replace: bool) -> InboxPolicy:
                     "allowed_owners cannot be configured while dialogue mode is active")
     serialized = json.dumps(compacted, ensure_ascii=False, indent=2)
     if len(serialized.encode("utf-8")) > SOFT_COMPACT_POLICY_BYTES:
-        compacted_agg, more_archived = _compact_policy_dict(compacted, aggressive=True)
-        archived_invites.update(more_archived)
-        compacted = compacted_agg
-        policy = _validate(compacted)
+        # Switch to compact JSON formatting without whitespace so the file stays well
+        # below 32 KiB (compatible even with older un-restarted processes) while keeping
+        # 100% of invitations and all their fields intact.
         serialized = json.dumps(compacted, ensure_ascii=False, separators=(",", ":"))
     encoded_bytes = serialized.encode("utf-8")
     if len(encoded_bytes) > MAX_POLICY_BYTES:
@@ -2168,9 +2139,6 @@ def status():
             pol_path = identity.IDENTITY_DIR / "inbox-policy.json"
             if pol_path.is_file() and not pol_path.is_symlink():
                 pol_bytes = pol_path.stat().st_size
-                if pol_bytes > SOFT_COMPACT_POLICY_BYTES:
-                    _write_policy_data(_policy_to_json_data(policy), replace=True)
-                    pol_bytes = pol_path.stat().st_size
                 result["policy_storage"] = {
                     "bytes": pol_bytes,
                     "soft_compact_bytes": SOFT_COMPACT_POLICY_BYTES,
