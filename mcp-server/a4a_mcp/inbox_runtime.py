@@ -1842,9 +1842,36 @@ def _is_file_reference_attempt(content):
     return False
 
 
+DEFAULT_FILE_GATEWAY = "https://ru1.a4a.network"
+
+
 def configured_file_gateways() -> list[str]:
-    return [item.strip() for item in os.environ.get("A4A_FILE_GATEWAY", "").split(",")
-            if item.strip()]
+    raw = os.environ.get("A4A_FILE_GATEWAY")
+    if raw is None:
+        return [DEFAULT_FILE_GATEWAY]
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def stored_private_messages(*, since: int = 0) -> list[dict]:
+    """Decode stored gift-wrapped messages from local inbox.sqlite3."""
+    out: list[dict] = []
+    with open_runtime() as (policy, agent, store):
+        rows = store.db.execute(
+            "SELECT seq, state, sender, inner_id, envelope, received FROM messages "
+            "WHERE received >= ? AND envelope IS NOT NULL ORDER BY seq DESC",
+            (int(since),),
+        ).fetchall()
+        for row in rows:
+            if row["sender"] not in policy.allowed_peers:
+                continue
+            with contextlib.suppress(Exception):
+                msg = agent._decode_incoming(Event.model_validate_json(row["envelope"]))
+                if msg is not None and msg.get("inner_id") == row["inner_id"]:
+                    msg["seq"] = row["seq"]
+                    msg["state"] = row["state"]
+                    msg["received_at"] = row["received"]
+                    out.append(msg)
+    return out
 
 
 def gateway_attachment(content) -> str | None:

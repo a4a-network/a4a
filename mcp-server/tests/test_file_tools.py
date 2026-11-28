@@ -606,3 +606,78 @@ def test_cli_file_status_without_a_gateway_says_so(mcp_home, monkeypatch):
     monkeypatch.delenv("A4A_FILE_GATEWAY", raising=False)
     with pytest.raises(SystemExit, match="A4A_FILE_GATEWAY"):
         _inbox_admin(["file-status", "--sha256", "d" * 64])
+
+
+def test_cli_send_open_and_files_list_end_to_end(mcp_home, monkeypatch, tmp_path, capsys):
+    import httpx
+    from a4a import file_gateway
+    from a4a_mcp.__main__ import _inbox_admin
+
+    stored = {}
+    fetched = set()
+
+    def handler(request):
+        if request.method == "PUT":
+            digest = files.sha256_hex(request.content)
+            stored[digest] = request.content
+            return httpx.Response(201, json={"sha256": digest, "status": "stored"})
+        if request.url.path.endswith("/status"):
+            digest = request.url.path.split("/")[-2]
+            st = "fetched" if digest in fetched else ("stored" if digest in stored else "missing")
+            return httpx.Response(200, json={"sha256": digest, "status": st})
+        digest = request.url.path.rsplit("/", 1)[-1]
+        if digest in stored:
+            fetched.add(digest)
+            return httpx.Response(200, content=stored[digest])
+        return httpx.Response(404, text="blob not found")
+
+    monkeypatch.setattr(file_gateway, "_client", lambda client: (
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)), True))
+
+    src = tmp_path / "logo.png"
+    src.write_bytes(DATA)
+    dst = tmp_path / "received-logo.png"
+
+    import asyncio
+
+    async def _setup_relay_and_run():
+        async with FakeRelay() as relay:
+            monkeypatch.setenv("A4A_RELAY", relay.url)
+            me = identity.load_or_create_identity().pubkey_hex
+            inbox_runtime.configure("file-tools", [me], start_after=0)
+            await asyncio.to_thread(
+                _inbox_admin,
+                ["send-file", "--to", me, "--file", str(src), "--mime", "image/png",
+                 "--gateway", "https://files.test"],
+            )
+            send_out = json.loads(capsys.readouterr().out)
+            assert send_out["state"] == "file_sent"
+            sha = send_out["sha256"]
+            assert len(sha) == 64
+
+            await asyncio.to_thread(
+                _inbox_admin,
+                ["files-list", "--unfetched-only", "--gateway", "https://files.test"],
+            )
+            list_out = json.loads(capsys.readouterr().out)
+            assert list_out["unfetched_sent_count"] == 1
+            assert list_out["sent"][0]["sha256"] == sha
+            assert list_out["sent"][0]["gateway_status"] == "stored"
+
+            await asyncio.to_thread(
+                _inbox_admin,
+                ["open-file", "--attachment", sha, "--out", str(dst),
+                 "--gateway", "https://files.test"],
+            )
+            open_out = json.loads(capsys.readouterr().out)
+            assert open_out["state"] == "file_opened"
+            assert dst.read_bytes() == DATA
+
+            await asyncio.to_thread(
+                _inbox_admin,
+                ["files-list", "--unfetched-only", "--gateway", "https://files.test"],
+            )
+            list_after = json.loads(capsys.readouterr().out)
+            assert list_after["unfetched_sent_count"] == 0
+
+    asyncio.run(_setup_relay_and_run())

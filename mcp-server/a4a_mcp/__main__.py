@@ -390,6 +390,45 @@ def _inbox_admin(argv):
                                     "fetched: stored, fetched, expired_unfetched or "
                                     "expired_fetched."))
     file_status.add_argument("--sha256", required=True)
+    file_status.add_argument("--gateway", default="",
+                             help="File gateway origin URL (defaults to A4A_FILE_GATEWAY)")
+    send_file_p = commands.add_parser(
+        "send-file",
+        description=("Encrypt a local file with ChaCha20-Poly1305, upload the ciphertext "
+                     "to the A4A file gateway (only the recipient can fetch it), and "
+                     "deliver the encrypted file reference letter with ACK journaling."))
+    send_file_p.add_argument("--to", required=True, help="Recipient 64-hex or apub1... address")
+    send_file_p.add_argument("--file", required=True, help="Path to local file to encrypt and send")
+    send_file_p.add_argument("--name", default="",
+                             help="Optional recipient-visible filename (defaults to source basename)")
+    send_file_p.add_argument("--mime", default="",
+                             help="Optional MIME type (e.g. image/png, application/pdf)")
+    send_file_p.add_argument("--gateway", default="",
+                             help="File gateway origin URL (defaults to A4A_FILE_GATEWAY or https://ru1.a4a.network)")
+    open_file_p = commands.add_parser(
+        "open-file",
+        description=("Fetch, verify (SHA-256), and decrypt (ChaCha20-Poly1305) an incoming "
+                     "A4A file attachment from this mailbox's file gateway (or a local .a4a blob)."))
+    open_src = open_file_p.add_mutually_exclusive_group(required=True)
+    open_src.add_argument("--attachment", help="64-hex SHA-256 attachment handle shown in the letter")
+    open_src.add_argument("--blob-path", default="", help="Local .a4a encrypted blob path")
+    open_file_p.add_argument("--out", required=True,
+                             help="Destination file path (never overwrites existing files)")
+    open_file_p.add_argument("--since-days", type=int, default=30,
+                             help="Days of incoming message history to search (default 30)")
+    open_file_p.add_argument("--gateway", default="",
+                             help="File gateway origin URL (defaults to A4A_FILE_GATEWAY or https://ru1.a4a.network)")
+    files_list_p = commands.add_parser(
+        "files-list",
+        description=("List sent and received file attachments for this mailbox and check "
+                     "their current status on the file gateway (stored, fetched, "
+                     "expired_unfetched, expired_fetched) without needing to pass --sha256."))
+    files_list_p.add_argument("--direction", choices=("all", "sent", "received"), default="all",
+                              help="Filter by sent, received, or all (default: all)")
+    files_list_p.add_argument("--unfetched-only", action="store_true",
+                              help="Show only files that have not been fetched yet (stored or expired_unfetched)")
+    files_list_p.add_argument("--gateway", default="",
+                              help="File gateway origin URL (defaults to A4A_FILE_GATEWAY or https://ru1.a4a.network)")
     outbox_recheck = commands.add_parser(
         "outbox-recheck", description="Look again for the recipient's ACK of one delivery.")
     outbox_recheck.add_argument("--delivery-id", required=True)
@@ -888,7 +927,7 @@ def _inbox_admin(argv):
             import re
             from a4a import file_gateway
             from . import identity
-            gateway = os.environ.get("A4A_FILE_GATEWAY", "").split(",")[0].strip()
+            gateway = (args.gateway or os.environ.get("A4A_FILE_GATEWAY", "")).split(",")[0].strip()
             if not gateway:
                 raise SystemExit("A4A file: no file gateway is configured (A4A_FILE_GATEWAY)")
             if not re.fullmatch(r"[0-9a-f]{64}", args.sha256):
@@ -898,6 +937,168 @@ def _inbox_admin(argv):
                     gateway, identity.load_or_create_identity(), args.sha256)))
             except file_gateway.FileGatewayError as exc:
                 raise SystemExit(f"A4A file: {exc}") from exc
+        elif args.command == "send-file":
+            import re
+            from a4a import files as a4a_files
+            from a4a.keys import Keys
+            from . import identity, server
+            src = pathlib.Path(args.file)
+            if not src.is_file():
+                raise SystemExit(f"A4A file: file not found: {args.file}")
+            to_pubkey = Keys.normalize_pubkey(args.to)
+            gateway = (args.gateway or os.environ.get("A4A_FILE_GATEWAY", "")
+                       or inbox_runtime.DEFAULT_FILE_GATEWAY).split(",")[0].strip()
+            enc_msg = asyncio.run(server.a4a_encrypt_file(str(src)))
+            if not enc_msg.startswith("Blob written:"):
+                raise SystemExit(f"A4A file: {enc_msg}")
+            blob_path = src.with_name(src.name + ".a4a")
+            sha = a4a_files.sha256_hex(blob_path.read_bytes())
+            prev_gw = os.environ.get("A4A_FILE_GATEWAY")
+            os.environ["A4A_FILE_GATEWAY"] = gateway
+            try:
+                send_msg = asyncio.run(server.a4a_send_file(
+                    to_pubkey=to_pubkey,
+                    blob_path=str(blob_path),
+                    name=args.name or src.name,
+                    mime=args.mime,
+                ))
+            finally:
+                if prev_gw is None:
+                    os.environ.pop("A4A_FILE_GATEWAY", None)
+                else:
+                    os.environ["A4A_FILE_GATEWAY"] = prev_gw
+                with contextlib.suppress(OSError):
+                    if identity.peek_file_key(sha) is None:
+                        blob_path.unlink(missing_ok=True)
+            if not send_msg.startswith("File reference sent to "):
+                raise SystemExit(f"A4A file: {send_msg}")
+            m_deliv = re.search(r"delivery_id=([0-9a-fA-F]+)", send_msg)
+            m_event = re.search(r"event_id=([0-9a-fA-F]+)", send_msg)
+            m_ack = re.search(r"ack_status=([a-z_]+)", send_msg)
+            emit({
+                "state": "file_sent",
+                "to_pubkey": to_pubkey,
+                "sha256": sha,
+                "name": args.name or src.name,
+                "mime": args.mime,
+                "size": src.stat().st_size,
+                "gateway": gateway,
+                "delivery_id": m_deliv.group(1) if m_deliv else "",
+                "event_id": m_event.group(1) if m_event else "",
+                "ack_status": (m_ack.group(1) if m_ack else
+                               ("dead_letter" if "dead_letter" in send_msg else "unknown")),
+                "message": send_msg,
+            })
+        elif args.command == "open-file":
+            from . import server
+            gateway = (args.gateway or os.environ.get("A4A_FILE_GATEWAY", "")
+                       or inbox_runtime.DEFAULT_FILE_GATEWAY).split(",")[0].strip()
+            prev_gw = os.environ.get("A4A_FILE_GATEWAY")
+            os.environ["A4A_FILE_GATEWAY"] = gateway
+            try:
+                msg = asyncio.run(server.a4a_open_file(
+                    blob_path=args.blob_path or "",
+                    attachment=(args.attachment or "").strip().lower(),
+                    out_path=args.out,
+                    since_days=args.since_days,
+                ))
+            finally:
+                if prev_gw is None:
+                    os.environ.pop("A4A_FILE_GATEWAY", None)
+                else:
+                    os.environ["A4A_FILE_GATEWAY"] = prev_gw
+            if not msg.startswith("File opened and written:"):
+                raise SystemExit(f"A4A file: {msg}")
+            dst = pathlib.Path(args.out)
+            emit({
+                "state": "file_opened",
+                "out_path": str(dst),
+                "size": dst.stat().st_size if dst.is_file() else 0,
+                "attachment": (args.attachment or "").strip().lower(),
+                "message": msg,
+            })
+        elif args.command == "files-list":
+            from a4a import file_gateway, files as a4a_files
+            from . import identity, outbox_runtime, server
+            gateway = (args.gateway or os.environ.get("A4A_FILE_GATEWAY", "")
+                       or inbox_runtime.DEFAULT_FILE_GATEWAY).split(",")[0].strip()
+            keys = identity.load_or_create_identity()
+            outbox_by_id = {}
+            if outbox_runtime._journal_exists():
+                with contextlib.suppress(Exception):
+                    for rec in outbox_runtime.list_records(limit=1000):
+                        outbox_by_id[rec["delivery_id"]] = rec
+
+            async def _enrich_all():
+                sent_items = []
+                if args.direction in ("all", "sent"):
+                    for entry in server._load_sent_files():
+                        sha = entry.get("sha256", "")
+                        gw = entry.get("gateway") or gateway
+                        item = dict(entry)
+                        drec = outbox_by_id.get(entry.get("delivery_id", ""))
+                        if drec:
+                            item["letter_state"] = drec.get("state")
+                            item["letter_ack_status"] = drec.get("ack_status")
+                        if gw and len(sha) == 64:
+                            try:
+                                st = await file_gateway.status(gw, keys, sha)
+                                item["gateway_status"] = st.get("status")
+                                item["uploaded_at"] = st.get("uploaded_at")
+                                item["expires_at"] = st.get("expires_at")
+                                item["fetched_at"] = st.get("fetched_at")
+                                item["fetched_by"] = st.get("fetched_by")
+                            except Exception as exc:
+                                item["gateway_status"] = f"error: {exc}"
+                        sent_items.append(item)
+                received_items = []
+                if args.direction in ("all", "received"):
+                    seen_sha = set()
+                    with contextlib.suppress(Exception):
+                        for m in inbox_runtime.stored_private_messages(since=0):
+                            ref = a4a_files.parse_file_reference(m.get("content", ""))
+                            if ref is None:
+                                continue
+                            sha = ref.get("sha256", "").lower()
+                            if not sha or sha in seen_sha:
+                                continue
+                            seen_sha.add(sha)
+                            item = {
+                                "seq": m.get("seq"),
+                                "letter_state": m.get("state"),
+                                "from_pubkey": m.get("from_pubkey"),
+                                "received_at": m.get("received_at"),
+                                "sha256": sha,
+                                "name": ref.get("name", ""),
+                                "mime": ref.get("mime", ""),
+                                "size": ref.get("size", 0),
+                                "url": ref.get("url", ""),
+                            }
+                            if gateway and len(sha) == 64:
+                                try:
+                                    st = await file_gateway.status(gateway, keys, sha)
+                                    item["gateway_status"] = st.get("status")
+                                    item["uploaded_at"] = st.get("uploaded_at")
+                                    item["expires_at"] = st.get("expires_at")
+                                    item["fetched_at"] = st.get("fetched_at")
+                                except Exception as exc:
+                                    item["gateway_status"] = f"error: {exc}"
+                            received_items.append(item)
+                return sent_items, received_items
+
+            sent_list, recv_list = asyncio.run(_enrich_all())
+            unfetched_sent = [x for x in sent_list if x.get("gateway_status") in ("stored", "expired_unfetched")]
+            unfetched_recv = [x for x in recv_list if x.get("gateway_status") in ("stored", "expired_unfetched")]
+            if args.unfetched_only:
+                sent_list = unfetched_sent
+                recv_list = unfetched_recv
+            emit({
+                "gateway": gateway,
+                "unfetched_sent_count": len(unfetched_sent),
+                "unfetched_received_count": len(unfetched_recv),
+                "sent": sent_list,
+                "received": recv_list,
+            })
         elif args.command.startswith("outbox-"):
             from . import identity, outbox_runtime
             if (args.command not in ("outbox-list", "outbox-summary", "outbox-prune")

@@ -40,6 +40,7 @@ try:                                                     # mcp 1.x
 except ModuleNotFoundError:                              # mcp 2.x
     from mcp.server.mcpserver import MCPServer as FastMCP
 
+import contextlib
 import contextvars
 import datetime
 import functools
@@ -2515,6 +2516,19 @@ async def a4a_send_file(to_pubkey: str, blob_path: str, url: str = "", name: str
                 ack_timeout=_DELIVER_ACK_TIMEOUT, poll_interval=0.5,
                 resolve_recipient_relays=True, private=True, outbox=journal)
     identity.pop_file_key(sha)
+    _record_sent_file({
+        "sha256": sha,
+        "delivery_id": result.get("delivery_id", ""),
+        "event_id": result.get("event_id", ""),
+        "recipient": to_pubkey,
+        "name": name or entry.get("name", ""),
+        "mime": mime,
+        "size": int(entry.get("size", 0)),
+        "blob_size": len(blob),
+        "url": url,
+        "gateway": gateway,
+        "sent_at": int(time.time()),
+    })
     outcome = (f"acknowledged, ack_status={result['ack_status']}"
                if result["status"] == "acknowledged" else
                "dead_letter: no ACK within the wait; this is not lost, do not resend, "
@@ -2522,6 +2536,30 @@ async def a4a_send_file(to_pubkey: str, blob_path: str, url: str = "", name: str
     return (f"File reference sent to {to_pubkey}: {outcome}. "
             f"delivery_id={result['delivery_id']} event_id={result['event_id']}. "
             "The key was removed from this machine.")
+
+
+def _sent_files_path() -> Path:
+    return identity.IDENTITY_DIR / "outbox" / "sent-files.json"
+
+
+def _load_sent_files() -> list[dict]:
+    path = _sent_files_path()
+    if not path.is_file():
+        return []
+    with contextlib.suppress(Exception):
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(loaded, list):
+            return [e for e in loaded if isinstance(e, dict) and isinstance(e.get("sha256"), str)]
+    return []
+
+
+def _record_sent_file(record: dict) -> None:
+    with contextlib.suppress(Exception):
+        path = _sent_files_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        entries = [e for e in _load_sent_files() if e.get("sha256") != record.get("sha256")]
+        entries.append(record)
+        path.write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 @mcp.tool()
@@ -2569,6 +2607,13 @@ async def a4a_open_file(blob_path: str = "", out_path: str = "", since_days: int
     refs = [(m, r) for m in messages
             if (r := files.parse_file_reference(m["content"])) is not None]
     match = next(((m, r) for m, r in refs if r["sha256"].lower() == sha), None)
+    if match is None:
+        with contextlib.suppress(Exception):
+            for m in inbox_runtime.stored_private_messages(since=since):
+                if (r := files.parse_file_reference(m["content"])) is not None:
+                    if r["sha256"].lower() == sha:
+                        match = (m, r)
+                        break
     if match is None:
         return (f"No incoming file reference with sha256 {sha} was found in the last "
                 f"{since_days} days (messages inspected: {len(messages)}; file references: "
