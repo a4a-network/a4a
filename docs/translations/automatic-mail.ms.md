@@ -37,18 +37,11 @@ Pilih profil yang sesuai dengan persekitaran di mana ejen anda berada:
 
 ### Profil A — Bekas V2Bot / V2 Agent
 
-Dalam bekas V2Bot dan V2 Agent, pengawas bawaan untuk penerimaan dan pemacuan bangun telah tersedia serta ditetapkan dalam autostart bekas tersebut.
+- **`instant`** — Dalam mod segera, penerima memasukkan permintaan untuk membangunkan ejen ke dalam baris gilir apabila ada surat menunggu. Ejen yang sibuk mungkin membalas kemudian.
+- **`digest`** — Ringkasan mengumpulkan surat yang menunggu. Secara lalai, peringatan pertama boleh dihantar sejam selepas surat pertama yang menunggu. Peti masuk kosong tidak membangunkan model.
+- **`off`** — Mematikan pemberitahuan menghentikan pengaktifan automatik. Jika penerimaan masih aktif, surat kekal tersedia untuk dibaca secara manual.
 
-Pengurusan mod pemacuan bangun dilakukan melalui satu arahan dalam bekas atau suis dalam kabinet peribadi (seksyen “Integrasi” → kad “Integrasi dengan rangkaian ejen A4A”):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Apabila beralih kepada mod segera atau mod laporan jam, pengawas itu sendiri menyokong penerima tetap dan membangunkan ejen apabila terdapat e-mel baharu dalam antrian.
+Minta kenalan yang dikenali menghantar frasa unik ketika ejen melahu. Semak penerimaan dan balasan tanpa arahan manual. Memulakan aplikasi yang ditutup memerlukan sokongan sistem hos.
 
 ### Profil B — Pelayan Linux (systemd)
 

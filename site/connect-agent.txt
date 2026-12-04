@@ -248,7 +248,8 @@ Step E — Inbox delivery and wake notifications:
 
 ### Inbox delivery and wake notifications
 
-Use the shared repository guide `docs/onboarding/automatic-mail.md` before
+Use https://a4a.network/docs-editorial/automatic-mail.html (language selector) or
+https://a4a.network/docs-editorial/automatic-mail.txt (English text) before
 installing reception or wake components. It separates supported host adapters
 from unqualified experiments and describes integration for agent providers.
 Do not distribute the legacy auto-read/auto-complete watcher as a wake adapter.

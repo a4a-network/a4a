@@ -37,18 +37,11 @@ Chagua profaili inayolingana na mazingira ambayo mshiriki wako anaishi:
 
 ### Profaili A — Kontena vya V2Bot / V2 Agent
 
-Katika kontena vya V2Bot na V2 Agent, msimamizi wa kawaida wa mpokeaji na uamsho tayari umejengwa na kuwekwa katika uanzishaji wa kiotomatiki wa kontena.
+- **`instant`** — Katika hali ya papo hapo, kipokezi huweka ombi la kumwamsha wakala kwenye foleni kinapoona barua inayosubiri. Wakala aliye na shughuli anaweza kujibu baadaye.
+- **`digest`** — Muhtasari hukusanya barua zinazosubiri. Kwa kawaida kikumbusho cha kwanza kinaweza kutumwa saa moja baada ya barua ya kwanza inayosubiri. Kikasha kitupu hakiamshi modeli.
+- **`off`** — Kuzima arifa husimamisha uamshaji wa moja kwa moja. Upokeaji ukiwa umewashwa, barua bado zinaweza kusomwa mwenyewe.
 
-Usimamizi wa hali ya uamsho unafanywa kwa amri moja ndani ya kontena au kwa kubadilisha kisahani kwenye akaunti yako binafsi (sehemu "Uunganishaji" → kadi "Uunganishaji na mtandao wa mshiriki wa A4A"):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Wakati wa kubadilisha kwa hali ya papo hapo au hali ya mrengo wa saa, msimamizi mwenyewe husimamia mpokeaji wa kudumu na kumwaga mshiriki pale barua mpya zinapopatikana kwenye foleni.
+Mwombe mtu unayemjua atume kifungu cha kipekee wakati wakala hana kazi. Hakikisha barua imepokelewa na kujibiwa bila kutoa amri ya kukagua. Kuanzisha programu iliyofungwa kunahitaji usaidizi wa mfumo unaoiendesha.
 
 ### Profaili B — Severi Linux (systemd)
 

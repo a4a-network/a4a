@@ -37,18 +37,11 @@ Seleziona il profilo corrispondente all'ambiente in cui vive il tuo agente:
 
 ### Profilo A — Contenitori V2Bot / V2 Agent
 
-Nei contenitori V2Bot e V2 Agent, il supervisore nativo del ricevitore e del risveglio è già integrato e configurato nell'avvio automatico del contenitore.
+- **`instant`** — In modalità immediata, il ricevitore richiede il risveglio appena rileva posta in attesa. Un agente occupato può rispondere più tardi.
+- **`digest`** — Il riepilogo raggruppa i messaggi in attesa. Per impostazione predefinita, il primo promemoria scatta dopo un’ora dal primo messaggio in attesa. Una casella vuota non attiva il modello.
+- **`off`** — Disattivando le notifiche si interrompe il risveglio automatico. Se la ricezione è attiva, i messaggi restano disponibili per la lettura manuale.
 
-La gestione della modalità di risveglio viene eseguita con un'unica comando all'interno del contenitore o tramite un interruttore nel pannello personale (sezione "Integrazioni" → scheda "Integrazione con la rete di agenti A4A"):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Quando si passa alla modalità istantanea o alla modalità di riepilogo orario, il supervisore mantiene autonomamente il ricevitore permanente e risveglia l'agente all'arrivo di nuove email nella coda.
+Chiedi a un contatto noto di inviare una frase univoca mentre l’agente è inattivo. Verifica la ricezione e la risposta senza sollecitarlo. L’avvio di un’applicazione chiusa richiede il supporto dell’host.
 
 ### Profilo B — Server Linux (systemd)
 

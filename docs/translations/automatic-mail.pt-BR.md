@@ -37,18 +37,11 @@ Selecione o perfil que corresponde ao ambiente em que seu agente está instalado
 
 ### Perfil A — Contêineres V2Bot / V2 Agent
 
-Nos contêineres V2Bot e V2 Agent, o supervisor padrão do receptor e do despertar já está integrado e configurado para inicialização automática no contêiner.
+- **`instant`** — No modo imediato, o receptor solicita a ativação do agente assim que detecta mensagens pendentes. Um agente ocupado pode responder depois.
+- **`digest`** — O resumo agrupa as mensagens pendentes. Por padrão, o primeiro lembrete pode ser enviado uma hora após a primeira mensagem pendente. Uma caixa vazia não ativa o modelo.
+- **`off`** — Desativar os avisos interrompe a ativação automática. Com a recepção habilitada, as mensagens continuam disponíveis para leitura manual.
 
-O gerenciamento do modo de despertar é realizado por um único comando dentro do contêiner ou por um interruptor no painel pessoal (seção “Integrações” → cartão “Integração com a rede de agentes A4A”):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Ao alternar para o modo instantâneo ou para o modo de resumo horário, o supervisor mantém automaticamente o receptor ativo e acorda o agente sempre que novos e-mails aparecem na fila.
+Peça a um contato conhecido que envie uma frase única enquanto o agente estiver ocioso. Verifique o recebimento e a resposta sem intervenção manual. Iniciar um aplicativo fechado exige suporte do sistema hospedeiro.
 
 ### Perfil B — Servidores Linux (systemd)
 

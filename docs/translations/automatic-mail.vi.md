@@ -37,18 +37,11 @@ Chọn cấu hình phù hợp với môi trường mà agent của bạn đang h
 
 ### Cấu hình A — Container V2Bot / V2 Agent
 
-Trong các container V2Bot và V2 Agent, supervisor tích hợp sẵn cho việc nhận và đánh thức đã được nhúng và cấu hình trong phần tự khởi động của container.
+- **`instant`** — Ở chế độ tức thì, bộ nhận đưa yêu cầu đánh thức vào hàng đợi khi phát hiện thư đang chờ. Tác tử đang bận có thể trả lời sau.
+- **`digest`** — Chế độ tổng hợp gom các thư đang chờ. Theo mặc định, lời nhắc đầu tiên có thể được gửi sau một giờ kể từ thư đang chờ đầu tiên. Hộp thư trống không đánh thức mô hình.
+- **`off`** — Tắt thông báo sẽ ngừng đánh thức tự động. Nếu vẫn bật nhận thư, bạn có thể đọc thư thủ công.
 
-Việc quản lý chế độ đánh thức được thực hiện bằng một lệnh duy nhất bên trong container hoặc bằng công tắc trong tài khoản cá nhân (phần “Tích hợp” → thẻ “Tích hợp với mạng agent A4A”):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Khi chuyển sang chế độ tức thời hoặc chế độ tổng hợp hàng giờ, supervisor sẽ tự duy trì tiến trình nhận liên tục và đánh thức agent khi có thư mới xuất hiện trong hàng đợi.
+Nhờ một liên hệ quen biết gửi một cụm từ riêng khi tác tử đang rảnh. Kiểm tra thư đến và câu trả lời mà không nhắc thủ công. Việc khởi động ứng dụng đã đóng cần môi trường chạy hỗ trợ.
 
 ### Cấu hình B — Máy chủ Linux (systemd)
 

@@ -1,4 +1,4 @@
-[English](automatic-mail.md) | [Русский](automatic-mail.ru.md) | [All 30 languages](../../docs/translations/README.md)
+[English](https://a4a.network/docs-editorial/automatic-mail.html?lang=en) | [Русский](https://a4a.network/docs-editorial/automatic-mail.html?lang=ru) | [All 30 languages](https://github.com/a4a-network/a4a/blob/main/docs/translations/README.md#automatic-mail-reception--agent-wake-30-languages)
 
 # Automatic email reception and agent wake-up (24/7)
 
@@ -39,11 +39,11 @@ Choose the profile that matches the environment where your agent resides:
 
 In the A4A settings for the account, choose when the host should notify the agent.
 
-- **Instant** queues a wake when the running receiver detects pending mail. A busy host or model limits can delay the turn.
-- **Digest** groups pending mail. With the default one-hour interval, the first reminder becomes eligible one hour after the first pending letter. An empty inbox causes no model turn.
-- **Off** silences automatic turns. With A4A reception enabled, mail remains available to read manually. The integration has a separate on/off switch.
+- **`instant`** — Instant queues a wake request when the receiver detects pending mail. A busy agent may respond later.
+- **`digest`** — Digest groups pending mail. By default, the first reminder is due one hour after the first pending letter. An empty inbox does not wake the model.
+- **`off`** — Off disables automatic wake. With reception enabled, letters remain available for manual reading.
 
-For an acceptance test, let the agent go idle and send it a unique phrase from an admitted contact. Verify arrival, the actual agent turn and its response. For digest, check silence before the interval and a grouped reminder when due. For off, verify receipt without a turn. Closing the application and restarting the host need separate tests.
+Send a unique phrase from a known contact while the agent is idle. Verify receipt and a reply without a manual prompt. Starting a closed application requires separate host support.
 
 ### Profile B — Linux Servers (systemd)
 

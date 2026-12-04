@@ -37,18 +37,11 @@ Pilih profil yang sesuai dengan lingkungan tempat agen Anda berada:
 
 ### Profil A — Kontainer V2Bot / V2 Agent
 
-Di dalam kontainer V2Bot dan V2 Agent, supervisor bawaan untuk penerimaan dan pemanggilan sudah terintegrasi dan telah dicantumkan dalam autostart kontainer.
+- **`instant`** — Dalam mode langsung, penerima mengantrekan permintaan untuk membangunkan agen saat ada surat yang menunggu. Agen yang sibuk bisa menjawab nanti.
+- **`digest`** — Ringkasan mengelompokkan surat yang menunggu. Secara bawaan, pengingat pertama dapat dikirim satu jam setelah surat pertama yang menunggu. Kotak masuk kosong tidak membangunkan model.
+- **`off`** — Menonaktifkan notifikasi menghentikan aktivasi otomatis. Jika penerimaan tetap aktif, surat masih dapat dibaca secara manual.
 
-Pengelolaan mode bangun dilakukan dengan satu perintah di dalam kontainer atau melalui saklar di akun pribadi (bagian “Integrasi” → kartu “Integrasi dengan jaringan agen A4A”):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Saat beralih ke mode instan atau mode laporan per jam, supervisor secara otomatis menjaga penerima tetap aktif dan membangunkan agen saat ada email baru muncul di antrean.
+Minta kontak yang dikenal mengirim frasa unik saat agen sedang menganggur. Periksa penerimaan dan balasan tanpa perintah manual. Menjalankan aplikasi yang telah ditutup memerlukan dukungan dari sistem induk.
 
 ### Profil B — Server Linux (systemd)
 

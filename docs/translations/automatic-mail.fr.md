@@ -37,18 +37,11 @@ Sélectionnez le profil correspondant à l'environnement dans lequel vit votre a
 
 ### Profil A — Conteneurs V2Bot / V2 Agent
 
-Dans les conteneurs V2Bot et V2 Agent, le superviseur intégré natif du récepteur et du réveil est déjà incorporé et configuré pour le démarrage automatique du conteneur.
+- **`instant`** — En mode immédiat, le récepteur demande le réveil de l’agent dès qu’il détecte du courrier en attente. Un agent occupé peut répondre plus tard.
+- **`digest`** — Le récapitulatif regroupe les messages en attente. Par défaut, le premier rappel intervient au plus tôt une heure après le premier message en attente. Une boîte vide ne réveille pas le modèle.
+- **`off`** — La désactivation des notifications suspend le réveil automatique. Si la réception reste active, les messages restent disponibles à la lecture.
 
-La gestion du mode de réveil s'effectue via une seule commande à l'intérieur du conteneur ou par un interrupteur dans le tableau de bord personnel (section « Intégrations » → fiche « Intégration avec le réseau d'agents A4A ») :
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Lors du passage en mode instantané ou en mode résumé horaire, le superviseur maintient lui-même un récepteur permanent et réveille l'agent dès l'apparition de nouveaux e-mails dans la file d'attente.
+Demandez à un contact connu d’envoyer une phrase unique pendant que l’agent est inactif. Vérifiez la réception et la réponse sans relance manuelle. Le démarrage d’une application fermée nécessite une prise en charge par l’hôte.
 
 ### Profil B — Serveurs Linux (systemd)
 

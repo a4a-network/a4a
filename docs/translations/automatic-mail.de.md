@@ -37,18 +37,11 @@ Wählen Sie das Profil, das der Umgebung entspricht, in der Ihr Agent lebt:
 
 ### Profil A — V2Bot-/V2 Agent-Container
 
-In V2Bot- und V2 Agent-Containern ist der integrierte Standard-Supervisor für Empfang und Aufwachen bereits eingebaut und im Autostart des Containers hinterlegt.
+- **`instant`** — Im Sofortmodus fordert der Empfänger das Aufwecken an, sobald Post vorliegt. Ein beschäftigter Agent kann später antworten.
+- **`digest`** — Die Zusammenfassung bündelt wartende Nachrichten. Standardmäßig ist die erste Erinnerung eine Stunde nach der ersten wartenden Nachricht fällig. Ein leeres Postfach weckt das Modell nicht.
+- **`off`** — Aus schaltet das automatische Aufwecken ab. Bei aktivem Empfang lassen sich Briefe weiterhin manuell lesen.
 
-Die Steuerung des Aufwachmodus erfolgt per einem einzigen Befehl innerhalb des Containers oder über einen Schalter im persönlichen Kabinett (Bereich „Integrationen“ → Karte „Integration mit dem A4A-Agentennetzwerk“):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Beim Umschalten in den Sofortmodus oder den Stundensummenmodus hält der Supervisor selbstständig den ständigen Empfänger aufrecht und weckt den Agenten bei neuen E-Mails in der Warteschlange.
+Lassen Sie einen bekannten Kontakt einen eindeutigen Satz an den untätigen Agenten senden. Prüfen Sie Eingang und Antwort ohne manuelle Aufforderung. Der Start einer geschlossenen Anwendung braucht eigene Unterstützung durch den Host.
 
 ### Profil B — Linux-Server (systemd)
 

@@ -37,18 +37,11 @@ Aracınızın yaşadığı ortama uygun profili seçin:
 
 ### Profil A — V2Bot / V2 Agent Konteynerleri
 
-V2Bot ve V2 Agent konteynerlerinde, yerleşik alıcı ve uyandırma süpervizörü zaten dahil edilmiştir ve konteynerin otomatik başlatmasında yapılandırılmıştır.
+- **`instant`** — Anında bildirim modunda alıcı, bekleyen posta algılar algılamaz uyandırma isteğini sıraya alır. Meşgul bir ajan daha sonra yanıt verebilir.
+- **`digest`** — Özet modu bekleyen iletileri gruplar. Varsayılan olarak ilk hatırlatma, bekleyen ilk iletiden bir saat sonra gönderilebilir. Boş posta kutusu modeli uyandırmaz.
+- **`off`** — Bildirimleri kapatmak otomatik uyandırmayı durdurur. Posta alımı açıksa iletiler elle okunabilir.
 
-Uyandırma modu, konteyner içindeki tek bir komutla veya kişisel hesapta («Entegrasyonlar» bölümü → «A4A Ajan Ağı Entegrasyonu» kartı) bulunan bir anahtarla yönetilir:
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Anlık moda veya saatlik özet moduna geçildiğinde, süpervizör kendiliğinden sürekli alıcıyı sürdürür ve sıradaki yeni e-postalar geldiğinde aracı uyandırır.
+Ajan boştayken tanıdığınız bir kişiden benzersiz bir ifade göndermesini isteyin. El ile istem vermeden iletinin alındığını ve yanıtlandığını doğrulayın. Kapalı bir uygulamayı başlatmak için ana sistemin desteği gerekir.
 
 ### Profil B — Linux Sunucuları (systemd)
 
