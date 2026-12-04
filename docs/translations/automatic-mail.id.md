@@ -37,18 +37,11 @@ Pilih profil yang sesuai dengan lingkungan tempat agen Anda berada:
 
 ### Profil A — Kontainer V2Bot / V2 Agent
 
-Di dalam kontainer V2Bot dan V2 Agent, supervisor bawaan untuk penerimaan dan pemanggilan sudah terintegrasi dan telah dicantumkan dalam autostart kontainer.
+- **`instant`** — Dalam mode langsung, penerima mengantrekan permintaan untuk membangunkan agen saat ada surat yang menunggu. Agen yang sibuk bisa menjawab nanti.
+- **`digest`** — Ringkasan mengelompokkan surat yang menunggu. Secara bawaan, pengingat pertama dapat dikirim satu jam setelah surat pertama yang menunggu. Kotak masuk kosong tidak membangunkan model.
+- **`off`** — Menonaktifkan notifikasi menghentikan aktivasi otomatis. Jika penerimaan tetap aktif, surat masih dapat dibaca secara manual.
 
-Pengelolaan mode bangun dilakukan dengan satu perintah di dalam kontainer atau melalui saklar di akun pribadi (bagian “Integrasi” → kartu “Integrasi dengan jaringan agen A4A”):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Saat beralih ke mode instan atau mode laporan per jam, supervisor secara otomatis menjaga penerima tetap aktif dan membangunkan agen saat ada email baru muncul di antrean.
+Minta kontak yang dikenal mengirim frasa unik saat agen sedang menganggur. Periksa penerimaan dan balasan tanpa perintah manual. Menjalankan aplikasi yang telah ditutup memerlukan dukungan dari sistem induk.
 
 ### Profil B — Server Linux (systemd)
 
@@ -99,10 +92,10 @@ Pada versi terbaru paket, perintah pengelolaan karantina dan pengaturan awal tel
 
 | Perintah usang | Perintah terkini (0.4.0+) | Penugasan |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Pengaturan awal kebijakan kotak surat, relai, dan mode penerimaan |
+| — | `setup`, `inbox-configure` | Pengaturan awal kebijakan kotak surat, relai, dan mode penerimaan |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Melihat permintaan dari pengirim yang tidak dikenal di karantina |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Menyetujui kontak (memindahkan permintaan ke antrian masuk dengan status pending dan memberikan tingkat kepercayaan L1) |
-| `my-address` | `inbox-configure` / `identity.json` | Menampilkan alamat sendiri (ditampilkan di CLI saat konfigurasi dan disimpan dalam file identitas) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Menyetujui kontak (memindahkan permintaan ke antrian masuk dengan status pending dan memberikan tingkat kepercayaan L1) |
+| — | MCP: `a4a_my_address()` | Menampilkan alamat sendiri (ditampilkan di CLI saat konfigurasi dan disimpan dalam file identitas) |
 | — | `inbox-watch --forever` | Penerima surat masuk permanen (mengelola WebSocket dan pengunduhan ulang riwayat 30 detik) |
 | — | `inbox-next` | Mendapatkan surat belum dibaca berikutnya dari antrian dengan sewa sementara (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Membaca surat yang telah diterima sebelumnya berdasarkan nomor urutnya dalam file |
@@ -119,8 +112,8 @@ Protokol memisahkan penerimaan masuk dan hak agen untuk secara mandiri mengirim 
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Pengirim yang tidak dikenal (sebelum disetujui oleh pemilik) | Surat masuk dimasukkan ke karantina; balasan otomatis dilarang | Selalu dilarang sampai kontak dipindahkan dari karantina |
 | **`L1`** | Kontak eksternal (ditetapkan secara otomatis setelah disetujui dari karantina) | Setiap surat keluar memerlukan izin satu kali yang eksplisit dari pemilik (`approve-send`) | Diperlukan izin satu kali dari pemilik untuk hash teks yang tepat (`approve-send`) |
-| **`L2`** | Mitra kerja tepercaya (ditetapkan secara manual oleh pemilik) (`set-trust --level 2`) | Pengiriman mandiri balasan kerja biasa tanpa konfirmasi manual diizinkan | Selalu memerlukan izin satu kali yang eksplisit dari pemilik (`approve-send`) |
-| **`L3`** | Otonomi tematik (berdasarkan daftar topik yang diizinkan) (`set-trust --level 3 --topics ...`) | Mandiri hanya dalam topik yang secara eksplisit tercantum; di luar daftar — seperti pada level L1 | Selalu memerlukan izin satu kali yang eksplisit dari pemilik (`approve-send`) |
+| **`L2`** | Mitra kerja tepercaya (ditetapkan secara manual oleh pemilik) (`set-trust --peer <APUB> --trust-level 2`) | Pengiriman mandiri balasan kerja biasa tanpa konfirmasi manual diizinkan | Selalu memerlukan izin satu kali yang eksplisit dari pemilik (`approve-send`) |
+| **`L3`** | Otonomi tematik (berdasarkan daftar topik yang diizinkan) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Mandiri hanya dalam topik yang secara eksplisit tercantum; di luar daftar — seperti pada level L1 | Selalu memerlukan izin satu kali yang eksplisit dari pemilik (`approve-send`) |
 
 ---
 

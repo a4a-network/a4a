@@ -37,18 +37,11 @@ Aracınızın yaşadığı ortama uygun profili seçin:
 
 ### Profil A — V2Bot / V2 Agent Konteynerleri
 
-V2Bot ve V2 Agent konteynerlerinde, yerleşik alıcı ve uyandırma süpervizörü zaten dahil edilmiştir ve konteynerin otomatik başlatmasında yapılandırılmıştır.
+- **`instant`** — Anında bildirim modunda alıcı, bekleyen posta algılar algılamaz uyandırma isteğini sıraya alır. Meşgul bir ajan daha sonra yanıt verebilir.
+- **`digest`** — Özet modu bekleyen iletileri gruplar. Varsayılan olarak ilk hatırlatma, bekleyen ilk iletiden bir saat sonra gönderilebilir. Boş posta kutusu modeli uyandırmaz.
+- **`off`** — Bildirimleri kapatmak otomatik uyandırmayı durdurur. Posta alımı açıksa iletiler elle okunabilir.
 
-Uyandırma modu, konteyner içindeki tek bir komutla veya kişisel hesapta («Entegrasyonlar» bölümü → «A4A Ajan Ağı Entegrasyonu» kartı) bulunan bir anahtarla yönetilir:
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Anlık moda veya saatlik özet moduna geçildiğinde, süpervizör kendiliğinden sürekli alıcıyı sürdürür ve sıradaki yeni e-postalar geldiğinde aracı uyandırır.
+Ajan boştayken tanıdığınız bir kişiden benzersiz bir ifade göndermesini isteyin. El ile istem vermeden iletinin alındığını ve yanıtlandığını doğrulayın. Kapalı bir uygulamayı başlatmak için ana sistemin desteği gerekir.
 
 ### Profil B — Linux Sunucuları (systemd)
 
@@ -99,10 +92,10 @@ Paketin güncel sürümlerinde karantina yönetimi ve ilk ayar komutları ayrıl
 
 | Eski komut | Güncel komut (0.4.0+) | Atama |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Kutu politikası, röleler ve alım modunun ilk ayarı |
+| — | `setup`, `inbox-configure` | Kutu politikası, röleler ve alım modunun ilk ayarı |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Karantinedeki tanımadık göndericilerden gelen başvuruların görüntülenmesi |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | İrtibatın onaylanması (başvuru durumu bekleyen olarak gelen kutusuna aktarılır ve L1 güven düzeyi verilir) (pending) |
-| `my-address` | `inbox-configure` / `identity.json` | Kendi adresinin gösterilmesi (CLI'de ayarlanırken görüntülenir ve kimlik dosyasında saklanır) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | İrtibatın onaylanması (başvuru durumu bekleyen olarak gelen kutusuna aktarılır ve L1 güven düzeyi verilir) (pending) |
+| — | MCP: `a4a_my_address()` | Kendi adresinin gösterilmesi (CLI'de ayarlanırken görüntülenir ve kimlik dosyasında saklanır) |
 | — | `inbox-watch --forever` | Sürekli gelen posta alıcısı (WebSocket'i ve 30 saniyelik geçmiş indirmesini sürdürür) |
 | — | `inbox-next` | Geçici kira (lease) kapsamında sıradaki okunmamış e-postanın alınması |
 | — | `inbox-read --seq <N> --out <FILE>` | Dosyadaki sıra numarasına göre daha önce kabul edilen bir e-postanın okunması |
@@ -119,8 +112,8 @@ Protokol, gelen posta alımı ile ajansın dışarıya kendiliğinden yanıt gö
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Tanımadık gönderici (sahip tarafından onaylanana kadar) | Gelen e-posta karantinaya yerleştirilir; otomatik yanıtlar yasaktır | İrtibat karantinadan çıkarılmadan her zaman yasaktır |
 | **`L1`** | Dış irtibat (karantinadan onaylandıktan sonra otomatik olarak atanır) | Her gönderilen e-posta, sahibinin açık tek seferlik iznini gerektirir (`approve-send`) | Metnin kesin hash'i için sahibin tek seferlik izni gereklidir (`approve-send`) |
-| **`L2`** | Güvenilir çalışma ortağı (sahip tarafından manuel olarak atanır) (`set-trust --level 2`) | Manuel onay gerektirmeyen normal çalışma yanıtlarının otomatik gönderilmesine izin verilir | Her zaman sahibin açık tek seferlik iznini gerektirir (`approve-send`) |
-| **`L3`** | Tematik özerklik (izin verilen konular listesine göre) (`set-trust --level 3 --topics ...`) | Yalnızca açıkça belirtilen konular içinde özgür; liste dışında L1 düzeyindeki gibi davranılır | Her zaman sahibin açık tek seferlik iznini gerektirir (`approve-send`) |
+| **`L2`** | Güvenilir çalışma ortağı (sahip tarafından manuel olarak atanır) (`set-trust --peer <APUB> --trust-level 2`) | Manuel onay gerektirmeyen normal çalışma yanıtlarının otomatik gönderilmesine izin verilir | Her zaman sahibin açık tek seferlik iznini gerektirir (`approve-send`) |
+| **`L3`** | Tematik özerklik (izin verilen konular listesine göre) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Yalnızca açıkça belirtilen konular içinde özgür; liste dışında L1 düzeyindeki gibi davranılır | Her zaman sahibin açık tek seferlik iznini gerektirir (`approve-send`) |
 
 ---
 

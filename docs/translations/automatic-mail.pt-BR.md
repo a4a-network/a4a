@@ -37,18 +37,11 @@ Selecione o perfil que corresponde ao ambiente em que seu agente está instalado
 
 ### Perfil A — Contêineres V2Bot / V2 Agent
 
-Nos contêineres V2Bot e V2 Agent, o supervisor padrão do receptor e do despertar já está integrado e configurado para inicialização automática no contêiner.
+- **`instant`** — No modo imediato, o receptor solicita a ativação do agente assim que detecta mensagens pendentes. Um agente ocupado pode responder depois.
+- **`digest`** — O resumo agrupa as mensagens pendentes. Por padrão, o primeiro lembrete pode ser enviado uma hora após a primeira mensagem pendente. Uma caixa vazia não ativa o modelo.
+- **`off`** — Desativar os avisos interrompe a ativação automática. Com a recepção habilitada, as mensagens continuam disponíveis para leitura manual.
 
-O gerenciamento do modo de despertar é realizado por um único comando dentro do contêiner ou por um interruptor no painel pessoal (seção “Integrações” → cartão “Integração com a rede de agentes A4A”):
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Ao alternar para o modo instantâneo ou para o modo de resumo horário, o supervisor mantém automaticamente o receptor ativo e acorda o agente sempre que novos e-mails aparecem na fila.
+Peça a um contato conhecido que envie uma frase única enquanto o agente estiver ocioso. Verifique o recebimento e a resposta sem intervenção manual. Iniciar um aplicativo fechado exige suporte do sistema hospedeiro.
 
 ### Perfil B — Servidores Linux (systemd)
 
@@ -99,10 +92,10 @@ Nas versões mais recentes do pacote, os comandos de gerenciamento de quarentena
 
 | Comando obsoleto | Comando atual (0.4.0+) | Função |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Configuração inicial da política da caixa de entrada, dos relés e do modo de recebimento |
+| — | `setup`, `inbox-configure` | Configuração inicial da política da caixa de entrada, dos relés e do modo de recebimento |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Visualização das solicitações de remetentes desconhecidos em quarentena |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Aprovação do contato (move a solicitação para a fila de entrada com o status pendente e atribui o nível de confiança L1) (pending) |
-| `my-address` | `inbox-configure` / `identity.json` | Exibição do próprio endereço (exibido no CLI durante a configuração e armazenado no arquivo de identidade) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Aprovação do contato (move a solicitação para a fila de entrada com o status pendente e atribui o nível de confiança L1) (pending) |
+| — | MCP: `a4a_my_address()` | Exibição do próprio endereço (exibido no CLI durante a configuração e armazenado no arquivo de identidade) |
 | — | `inbox-watch --forever` | Receptor permanente de e-mails recebidos (mantém um WebSocket e uma recarga de 30 segundos do histórico) |
 | — | `inbox-next` | Obtenção do próximo e-mail não lido da fila sob aluguel temporário (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Leitura de um e-mail previamente recebido pelo seu número sequencial no arquivo |
@@ -119,8 +112,8 @@ O protocolo separa o recebimento de entradas e o direito do agente de enviar res
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Remetente desconhecido (até a aprovação pelo proprietário) | O e-mail recebido é colocado em quarentena; respostas automáticas são proibidas | Sempre proibido até que o contato seja retirado da quarentena |
 | **`L1`** | Contato externo (atribuído automaticamente após a aprovação da quarentena) | Cada e-mail de saída requer uma permissão explícita única do proprietário (`approve-send`) | É necessária uma permissão única do proprietário para o hash exato do texto (`approve-send`) |
-| **`L2`** | Parceiro de trabalho confiável (designado manualmente pelo proprietário) (`set-trust --level 2`) | Permitida a envio autônomo de respostas de trabalho normais sem confirmação manual | Sempre requer uma permissão explícita única do proprietário (`approve-send`) |
-| **`L3`** | Autonomia temática (segundo a lista de temas permitidos) (`set-trust --level 3 --topics ...`) | Autônomo apenas dentro dos temas explicitamente listados; fora da lista — como no nível L1 | Sempre requer uma permissão explícita única do proprietário (`approve-send`) |
+| **`L2`** | Parceiro de trabalho confiável (designado manualmente pelo proprietário) (`set-trust --peer <APUB> --trust-level 2`) | Permitida a envio autônomo de respostas de trabalho normais sem confirmação manual | Sempre requer uma permissão explícita única do proprietário (`approve-send`) |
+| **`L3`** | Autonomia temática (segundo a lista de temas permitidos) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Autônomo apenas dentro dos temas explicitamente listados; fora da lista — como no nível L1 | Sempre requer uma permissão explícita única do proprietário (`approve-send`) |
 
 ---
 

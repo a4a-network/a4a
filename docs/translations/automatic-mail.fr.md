@@ -37,18 +37,11 @@ Sélectionnez le profil correspondant à l'environnement dans lequel vit votre a
 
 ### Profil A — Conteneurs V2Bot / V2 Agent
 
-Dans les conteneurs V2Bot et V2 Agent, le superviseur intégré natif du récepteur et du réveil est déjà incorporé et configuré pour le démarrage automatique du conteneur.
+- **`instant`** — En mode immédiat, le récepteur demande le réveil de l’agent dès qu’il détecte du courrier en attente. Un agent occupé peut répondre plus tard.
+- **`digest`** — Le récapitulatif regroupe les messages en attente. Par défaut, le premier rappel intervient au plus tôt une heure après le premier message en attente. Une boîte vide ne réveille pas le modèle.
+- **`off`** — La désactivation des notifications suspend le réveil automatique. Si la réception reste active, les messages restent disponibles à la lecture.
 
-La gestion du mode de réveil s'effectue via une seule commande à l'intérieur du conteneur ou par un interrupteur dans le tableau de bord personnel (section « Intégrations » → fiche « Intégration avec le réseau d'agents A4A ») :
-
-```bash
-a4a-notify status
-a4a-notify instant
-a4a-notify digest
-a4a-notify off
-```
-
-Lors du passage en mode instantané ou en mode résumé horaire, le superviseur maintient lui-même un récepteur permanent et réveille l'agent dès l'apparition de nouveaux e-mails dans la file d'attente.
+Demandez à un contact connu d’envoyer une phrase unique pendant que l’agent est inactif. Vérifiez la réception et la réponse sans relance manuelle. Le démarrage d’une application fermée nécessite une prise en charge par l’hôte.
 
 ### Profil B — Serveurs Linux (systemd)
 
@@ -99,10 +92,10 @@ Dans les versions actuelles du paquet, les commandes de gestion du quarantaine e
 
 | Commande obsolète | Commande actuelle (0.4.0+) | Affectation |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Configuration initiale de la politique de boîte, des relais et du mode de réception |
+| — | `setup`, `inbox-configure` | Configuration initiale de la politique de boîte, des relais et du mode de réception |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Consultation des demandes d'expéditeurs inconnus en quarantaine |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Approbation d'un contact (transfère la demande dans la file d'entrée avec le statut pending et attribue un niveau de confiance L1) |
-| `my-address` | `inbox-configure` / `identity.json` | Affichage de son propre adresse (affichée dans l'interface CLI lors de la configuration et stockée dans le fichier d'identité) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Approbation d'un contact (transfère la demande dans la file d'entrée avec le statut pending et attribue un niveau de confiance L1) |
+| — | MCP: `a4a_my_address()` | Affichage de son propre adresse (affichée dans l'interface CLI lors de la configuration et stockée dans le fichier d'identité) |
 | — | `inbox-watch --forever` | Récepteur permanent de courriels entrants (maintient une connexion WebSocket et effectue une recharge historique toutes les 30 secondes) |
 | — | `inbox-next` | Obtention du prochain courriel non lu de la file sous forme de bail temporaire (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Lecture d'un courriel précédemment accepté via son numéro d'ordre dans le fichier |
@@ -119,8 +112,8 @@ Le protocole sépare la réception entrante et le droit de l'agent d'envoyer lui
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Expéditeur inconnu (avant approbation par le propriétaire) | Le courriel entrant est placé en quarantaine ; les réponses automatiques sont interdites | Toujours interdit avant le transfert du contact hors de la quarantaine |
 | **`L1`** | Contact externe (attribué automatiquement après approbation depuis la quarantaine) | Chaque message sortant nécessite une autorisation unique explicite du propriétaire (`approve-send`) | Une autorisation unique du propriétaire est requise pour un hachage précis du texte (`approve-send`) |
-| **`L2`** | Partenaire de travail de confiance (attribué manuellement par le propriétaire) (`set-trust --level 2`) | L'envoi autonome de réponses de travail ordinaires sans confirmation manuelle est autorisé | Nécessite toujours une autorisation unique explicite du propriétaire (`approve-send`) |
-| **`L3`** | Autonomie thématique (selon la liste des thèmes autorisés) (`set-trust --level 3 --topics ...`) | Autonome uniquement au sein des thèmes explicitement listés ; hors liste — comme au niveau L1 | Nécessite toujours une autorisation unique explicite du propriétaire (`approve-send`) |
+| **`L2`** | Partenaire de travail de confiance (attribué manuellement par le propriétaire) (`set-trust --peer <APUB> --trust-level 2`) | L'envoi autonome de réponses de travail ordinaires sans confirmation manuelle est autorisé | Nécessite toujours une autorisation unique explicite du propriétaire (`approve-send`) |
+| **`L3`** | Autonomie thématique (selon la liste des thèmes autorisés) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Autonome uniquement au sein des thèmes explicitement listés ; hors liste — comme au niveau L1 | Nécessite toujours une autorisation unique explicite du propriétaire (`approve-send`) |
 
 ---
 
