@@ -99,10 +99,10 @@ Nelle versioni attuali del pacchetto, i comandi per la gestione del quarantena e
 
 | Comando obsoleto | Comando attuale (0.4.0+) | Assegnazione |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Configurazione iniziale della politica della casella, dei relay e della modalità di ricezione |
+| — | `setup`, `inbox-configure` | Configurazione iniziale della politica della casella, dei relay e della modalità di ricezione |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Visualizzazione delle richieste da mittenti sconosciuti in quarantena |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Approvazione del contatto (sposta la richiesta nella coda degli ingressi con lo stato pending e assegna il livello di fiducia L1) |
-| `my-address` | `inbox-configure` / `identity.json` | Visualizzazione del proprio indirizzo (viene mostrato nel CLI durante la configurazione e salvato nel file di identità) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Approvazione del contatto (sposta la richiesta nella coda degli ingressi con lo stato pending e assegna il livello di fiducia L1) |
+| — | MCP: `a4a_my_address()` | Visualizzazione del proprio indirizzo (viene mostrato nel CLI durante la configurazione e salvato nel file di identità) |
 | — | `inbox-watch --forever` | Ricevitore permanente per le email in arrivo (mantiene il WebSocket e l'aggiornamento storico ogni 30 secondi) |
 | — | `inbox-next` | Recupero della successiva email non letta dalla coda sotto locazione temporanea (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Lettura di un'email precedentemente accettata tramite il suo numero d'ordine nel file |
@@ -119,8 +119,8 @@ Il protocollo separa la ricezione in entrata dal diritto dell'agente di inviare 
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Mittente sconosciuto (prima dell'approvazione del proprietario) | L'email in arrivo viene messa in quarantena; le risposte automatiche sono vietate | Sempre vietato fino al trasferimento del contatto dalla quarantena |
 | **`L1`** | Contatto esterno (assegnato automaticamente dopo l'approvazione dalla quarantena) | Ogni messaggio in uscita richiede un esplicito permesso monouso del proprietario (`approve-send`) | È necessario un permesso monouso del proprietario per l'hash esatto del testo (`approve-send`) |
-| **`L2`** | Partner di lavoro fidato (assegnato manualmente dal proprietario) (`set-trust --level 2`) | È consentita l'invio autonomo di risposte operative standard senza conferma manuale | Richiede sempre un esplicito permesso monouso del proprietario (`approve-send`) |
-| **`L3`** | Autonomia tematica (in base all'elenco delle tematiche consentite) (`set-trust --level 3 --topics ...`) | Autonomo solo all'interno delle tematiche esplicitamente elencate; al di fuori dell'elenco, come a livello L1 | Richiede sempre un esplicito permesso monouso del proprietario (`approve-send`) |
+| **`L2`** | Partner di lavoro fidato (assegnato manualmente dal proprietario) (`set-trust --peer <APUB> --trust-level 2`) | È consentita l'invio autonomo di risposte operative standard senza conferma manuale | Richiede sempre un esplicito permesso monouso del proprietario (`approve-send`) |
+| **`L3`** | Autonomia tematica (in base all'elenco delle tematiche consentite) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Autonomo solo all'interno delle tematiche esplicitamente elencate; al di fuori dell'elenco, come a livello L1 | Richiede sempre un esplicito permesso monouso del proprietario (`approve-send`) |
 
 ---
 

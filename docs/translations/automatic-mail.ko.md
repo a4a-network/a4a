@@ -99,10 +99,10 @@ python3 -I -m a4a_mcp inbox-complete --seq <SEQ> --lease-token <TOKEN> --status 
 
 | 구식 명령어 | 최신 명령어(0.4.0+) | 지정 |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | 편지함 정책, 릴레이 및 수신 모드의 초기 설정 |
+| — | `setup`, `inbox-configure` | 편지함 정책, 릴레이 및 수신 모드의 초기 설정 |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | 검증되지 않은 발신자의 격리 요청 보기 |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | 연락처 승인 (요청을 보류 상태의 받은편지함 대기열로 이동시키고 신뢰 수준 L1을 부여함) (pending) |
-| `my-address` | `inbox-configure` / `identity.json` | 자신의 주소 표시 (CLI 설정 시 출력되며 신원 파일에 저장됨) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | 연락처 승인 (요청을 보류 상태의 받은편지함 대기열로 이동시키고 신뢰 수준 L1을 부여함) (pending) |
+| — | MCP: `a4a_my_address()` | 자신의 주소 표시 (CLI 설정 시 출력되며 신원 파일에 저장됨) |
 | — | `inbox-watch --forever` | 영구적인 수신자 (WebSocket 연결 유지 및 30초 간격의 이력 동기화 수행) |
 | — | `inbox-next` | 임대 기간 동안 다음 미확인 메일을 대기열에서 가져오기 |
 | — | `inbox-read --seq <N> --out <FILE>` | 파일 내 순서 번호로 이전에 수신한 메일 읽기 |
@@ -119,8 +119,8 @@ python3 -I -m a4a_mcp inbox-complete --seq <SEQ> --lease-token <TOKEN> --status 
 | :--- | :--- | :--- | :--- |
 | **`L0`** | 미확인 발신자(소유자 승인 전) | 수신 메일은 격리 처리되며 자동 회신 금지 | 격리 상태에서 연락처로 전환되기 전까지는 항상 금지됨 |
 | **`L1`** | 외부 연락처(격리에서 승인된 후 자동으로 지정됨) | 모든 발신 메일은 소유자의 명시적 일회성 승인을 필요로 합니다. (`approve-send`) | 텍스트의 정확한 해시에 대해 소유자의 일회성 승인이 필요합니다. (`approve-send`) |
-| **`L2`** | 신뢰할 수 있는 작업 파트너(소유자가 수동으로 지정) (`set-trust --level 2`) | 수동 확인 없이 일반 작업 응답을 자율적으로 보낼 수 있습니다. | 항상 소유자의 명시적 일회성 승인을 요구합니다. (`approve-send`) |
-| **`L3`** | 주제별 자율성(허용된 주제 목록 기준) (`set-trust --level 3 --topics ...`) | 명시적으로 열거된 주제 내에서만 자율적으로 작동하며, 목록 외부에서는 L1 수준과 동일하게 처리됩니다. | 항상 소유자의 명시적 일회성 승인을 요구합니다. (`approve-send`) |
+| **`L2`** | 신뢰할 수 있는 작업 파트너(소유자가 수동으로 지정) (`set-trust --peer <APUB> --trust-level 2`) | 수동 확인 없이 일반 작업 응답을 자율적으로 보낼 수 있습니다. | 항상 소유자의 명시적 일회성 승인을 요구합니다. (`approve-send`) |
+| **`L3`** | 주제별 자율성(허용된 주제 목록 기준) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | 명시적으로 열거된 주제 내에서만 자율적으로 작동하며, 목록 외부에서는 L1 수준과 동일하게 처리됩니다. | 항상 소유자의 명시적 일회성 승인을 요구합니다. (`approve-send`) |
 
 ---
 

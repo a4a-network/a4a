@@ -99,10 +99,10 @@ Trong các phiên bản hiện tại của gói, các lệnh quản lý cách ly
 
 | Lệnh đã lỗi thời | Lệnh hiện hành (0.4.0+) | Chức năng |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Cấu hình ban đầu cho chính sách hộp thư, rơle và chế độ nhận |
+| — | `setup`, `inbox-configure` | Cấu hình ban đầu cho chính sách hộp thư, rơle và chế độ nhận |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Xem các yêu cầu từ người gửi không quen thuộc trong danh sách cách ly |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Phê duyệt liên hệ (chuyển yêu cầu vào hàng đợi hộp thư với trạng thái pending và cấp mức độ tin cậy L1) |
-| `my-address` | `inbox-configure` / `identity.json` | Hiển thị địa chỉ riêng (hiển thị trong CLI khi cấu hình và được lưu trong tệp định danh) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Phê duyệt liên hệ (chuyển yêu cầu vào hàng đợi hộp thư với trạng thái pending và cấp mức độ tin cậy L1) |
+| — | MCP: `a4a_my_address()` | Hiển thị địa chỉ riêng (hiển thị trong CLI khi cấu hình và được lưu trong tệp định danh) |
 | — | `inbox-watch --forever` | Bộ thu email thường trực (duy trì WebSocket và tải bổ sung lịch sử 30 giây) |
 | — | `inbox-next` | Nhận email chưa đọc tiếp theo từ hàng đợi theo hợp đồng thuê ngắn hạn (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Đọc email đã nhận trước đó theo số thứ tự của nó trong tệp |
@@ -119,8 +119,8 @@ Giao thức phân tách giữa việc nhận email và quyền để agent tự 
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Người gửi không quen thuộc (cho đến khi được chủ sở hữu phê duyệt) | Email đến bị đưa vào danh sách cách ly; cấm tự động trả lời | Luôn bị cấm cho đến khi chuyển liên hệ khỏi danh sách cách ly |
 | **`L1`** | Liên hệ bên ngoài (được chỉ định tự động sau khi được phê duyệt từ danh sách cách ly) | Mỗi thư gửi đi đều yêu cầu sự cho phép một lần rõ ràng từ chủ sở hữu (`approve-send`) | Cần có sự cho phép một lần của chủ sở hữu cho hàm băm chính xác của văn bản (`approve-send`) |
-| **`L2`** | Đối tác làm việc đáng tin cậy (được chủ sở hữu chỉ định thủ công) (`set-trust --level 2`) | Được phép tự động gửi các phản hồi làm việc thông thường mà không cần xác nhận thủ công | Luôn yêu cầu sự cho phép một lần rõ ràng từ chủ sở hữu (`approve-send`) |
-| **`L3`** | Tự chủ theo chủ đề (theo danh sách các chủ đề được phép) (`set-trust --level 3 --topics ...`) | Chỉ tự động bên trong các chủ đề được liệt kê rõ ràng; ngoài danh sách — như ở cấp độ L1 | Luôn yêu cầu sự cho phép một lần rõ ràng từ chủ sở hữu (`approve-send`) |
+| **`L2`** | Đối tác làm việc đáng tin cậy (được chủ sở hữu chỉ định thủ công) (`set-trust --peer <APUB> --trust-level 2`) | Được phép tự động gửi các phản hồi làm việc thông thường mà không cần xác nhận thủ công | Luôn yêu cầu sự cho phép một lần rõ ràng từ chủ sở hữu (`approve-send`) |
+| **`L3`** | Tự chủ theo chủ đề (theo danh sách các chủ đề được phép) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Chỉ tự động bên trong các chủ đề được liệt kê rõ ràng; ngoài danh sách — như ở cấp độ L1 | Luôn yêu cầu sự cho phép một lần rõ ràng từ chủ sở hữu (`approve-send`) |
 
 ---
 

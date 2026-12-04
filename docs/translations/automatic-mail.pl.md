@@ -99,10 +99,10 @@ W aktualnych wersjach pakietu polecenia zarządzania kwarantanną i pierwotnej k
 
 | Prestarzałe polecenie | Aktualne polecenie (0.4.0+) | Przeznaczenie |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Pierwszorzędna konfiguracja polityki skrzynki, relaying i trybu odbioru |
+| — | `setup`, `inbox-configure` | Pierwszorzędna konfiguracja polityki skrzynki, relaying i trybu odbioru |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Prezentacja zapytań od nieznanych nadawców w kwarantannie |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Zatwierdzenie kontaktu (przenosi zapytanie do kolejki przychodzącej ze statusem pending i przyznaje poziom zaufania L1) |
-| `my-address` | `inbox-configure` / `identity.json` | Pokaz własnego adresu (wyświetlany w CLI podczas konfiguracji i przechowywany w pliku tożsamości) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Zatwierdzenie kontaktu (przenosi zapytanie do kolejki przychodzącej ze statusem pending i przyznaje poziom zaufania L1) |
+| — | MCP: `a4a_my_address()` | Pokaz własnego adresu (wyświetlany w CLI podczas konfiguracji i przechowywany w pliku tożsamości) |
 | — | `inbox-watch --forever` | Stały odbiornik wiadomości przychodzących (utrzymuje WebSocket i 30-sekundowe uzupełnianie historii) |
 | — | `inbox-next` | Pobranie następnej nieprzeczytanej wiadomości z kolejki na czasową dzierżawę (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Odczyt wcześniej przyjętej wiadomości według jej numeru porządkowego w pliku |
@@ -119,8 +119,8 @@ Protokół oddziela odbiór przychodzący i prawo agenta do samodzielnego wysył
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Nieznany nadawca (do zatwierdzenia przez właściciela) | Wiadomość przychodząca trafia do kwarantanny; automatyczne odpowiedzi są zabronione | Zawsze zabronione do momentu przeniesienia kontaktu z kwarantanny |
 | **`L1`** | Kontakt zewnętrzny (przyznawany automatycznie po zatwierdzeniu z kwarantanny) | Każde wychodzące wiadomość wymaga wyraźnego jednorazowego zezwolenia właściciela (`approve-send`) | Wymagane jest jednorazowe zezwolenie właściciela na dokładny hasz tekstu (`approve-send`) |
-| **`L2`** | Zaufany partner roboczy (przyznawany ręcznie przez właściciela) (`set-trust --level 2`) | Dozwolona autonomiczna wysyłka standardowych odpowiedzi roboczych bez ręcznego potwierdzania | Zawsze wymaga wyraźnego jednorazowego zezwolenia właściciela (`approve-send`) |
-| **`L3`** | Autonomiczna tematyczność (według listy dozwolonych tematów) (`set-trust --level 3 --topics ...`) | Autonomicznie tylko w ramach wyraźnie wymienionych tematów; poza listą — jak na poziomie L1 | Zawsze wymaga wyraźnego jednorazowego zezwolenia właściciela (`approve-send`) |
+| **`L2`** | Zaufany partner roboczy (przyznawany ręcznie przez właściciela) (`set-trust --peer <APUB> --trust-level 2`) | Dozwolona autonomiczna wysyłka standardowych odpowiedzi roboczych bez ręcznego potwierdzania | Zawsze wymaga wyraźnego jednorazowego zezwolenia właściciela (`approve-send`) |
+| **`L3`** | Autonomiczna tematyczność (według listy dozwolonych tematów) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Autonomicznie tylko w ramach wyraźnie wymienionych tematów; poza listą — jak na poziomie L1 | Zawsze wymaga wyraźnego jednorazowego zezwolenia właściciela (`approve-send`) |
 
 ---
 

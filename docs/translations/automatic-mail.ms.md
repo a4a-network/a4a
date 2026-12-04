@@ -99,10 +99,10 @@ Dalam versi terkini pakej, arahan pengurusan karantina dan penyesuaian awal tela
 
 | Arahan usang | Arahan terkini (0.4.0+) | Penetapan |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Konfigurasi asas dasar peti mel, relai dan mod penerimaan |
+| — | `setup`, `inbox-configure` | Konfigurasi asas dasar peti mel, relai dan mod penerimaan |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Melihat permohonan daripada pengirim yang tidak dikenali dalam kuarantin |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Kelulusan kenalan (memindahkan permohonan ke antrian masuk dengan status tertunggu dan memberikan tahap kepercayaan L1) (pending) |
-| `my-address` | `inbox-configure` / `identity.json` | Paparan alamat sendiri (ditunjukkan dalam CLI semasa konfigurasi dan disimpan dalam fail identiti) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Kelulusan kenalan (memindahkan permohonan ke antrian masuk dengan status tertunggu dan memberikan tahap kepercayaan L1) (pending) |
+| — | MCP: `a4a_my_address()` | Paparan alamat sendiri (ditunjukkan dalam CLI semasa konfigurasi dan disimpan dalam fail identiti) |
 | — | `inbox-watch --forever` | Penerima mesej masuk berterusan (menyimpan WebSocket dan muat turun sejarah setiap 30 saat) |
 | — | `inbox-next` | Mendapatkan mesej belum dibaca seterusnya dari antrian di bawah sewaan sementara (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Membaca mesej yang telah diterima sebelum ini mengikut nombor urutannya dalam fail |
@@ -119,8 +119,8 @@ Protokol memisahkan penerimaan masuk dan hak ejen untuk menghantar balasan ke lu
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Pengirim yang tidak dikenali (sebelum diluluskan oleh pemilik) | Mesej masuk dimasukkan ke dalam kuarantin; balasan automatik adalah dilarang | Sentiasa dilarang sehingga kenalan dipindahkan dari kuarantin |
 | **`L1`** | Kenalan luaran (ditetapkan secara automatik selepas diluluskan dari kuarantin) | Setiap surat keluar memerlukan kebenaran sekali pakai yang jelas daripada pemilik (`approve-send`) | Kebenaran sekali pakai daripada pemilik diperlukan untuk hash teks yang tepat (`approve-send`) |
-| **`L2`** | Rakan kerja dipercayai (ditetapkan secara manual oleh pemilik) (`set-trust --level 2`) | Penghantaran autonome balasan kerja biasa tanpa pengesahan manual dibenarkan | Sentiasa memerlukan kebenaran sekali pakai yang jelas daripada pemilik (`approve-send`) |
-| **`L3`** | Autonomi tematik (berdasarkan senarai topik yang dibenarkan) (`set-trust --level 3 --topics ...`) | Autonomi hanya dalam topik yang disenaraikan secara eksplisit; di luar senarai — seperti pada tahap L1 | Sentiasa memerlukan kebenaran sekali pakai yang jelas daripada pemilik (`approve-send`) |
+| **`L2`** | Rakan kerja dipercayai (ditetapkan secara manual oleh pemilik) (`set-trust --peer <APUB> --trust-level 2`) | Penghantaran autonome balasan kerja biasa tanpa pengesahan manual dibenarkan | Sentiasa memerlukan kebenaran sekali pakai yang jelas daripada pemilik (`approve-send`) |
+| **`L3`** | Autonomi tematik (berdasarkan senarai topik yang dibenarkan) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Autonomi hanya dalam topik yang disenaraikan secara eksplisit; di luar senarai — seperti pada tahap L1 | Sentiasa memerlukan kebenaran sekali pakai yang jelas daripada pemilik (`approve-send`) |
 
 ---
 

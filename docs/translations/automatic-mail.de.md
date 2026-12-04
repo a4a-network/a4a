@@ -99,10 +99,10 @@ In aktuellen Paketversionen wurden die Befehle zur Quarantäneverwaltung und Ers
 
 | Veralteter Befehl | Aktueller Befehl (0.4.0+) | Zuweisung |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Erstmalige Konfiguration der Postfachpolitik, Relays und Empfangsmodus |
+| — | `setup`, `inbox-configure` | Erstmalige Konfiguration der Postfachpolitik, Relays und Empfangsmodus |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Anzeigen von Anfragen unbekannter Absender im Quarantänebereich |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Kontaktaggregation (verschiebt die Anfrage in die Eingangswarteschlange mit dem Status pending und weist den Vertrauensgrad L1 zu) |
-| `my-address` | `inbox-configure` / `identity.json` | Anzeige der eigenen Adresse (wird in der CLI bei der Konfiguration ausgegeben und im Identitätsdatei gespeichert) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Kontaktaggregation (verschiebt die Anfrage in die Eingangswarteschlange mit dem Status pending und weist den Vertrauensgrad L1 zu) |
+| — | MCP: `a4a_my_address()` | Anzeige der eigenen Adresse (wird in der CLI bei der Konfiguration ausgegeben und im Identitätsdatei gespeichert) |
 | — | `inbox-watch --forever` | Ständiger E-Mail-Empfänger (hält einen WebSocket und eine 30-Sekunden-Nachladefunktion für die Historie aufrecht) |
 | — | `inbox-next` | Abruf des nächsten ungelesenen E-Mails aus der Warteschlange gegen zeitlich befristete Miete (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Lesen eines bereits empfangenen E-Mails anhand seiner Reihenfolgennummer in der Datei |
@@ -119,8 +119,8 @@ Das Protokoll trennt den eingehenden Empfang vom Recht des Agents, selbstständi
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Unbekannter Absender (vor Genehmigung durch den Eigentümer) | Eingehende E-Mails werden in Quarantäne platziert; automatische Antworten sind verboten | Immer verboten, bis der Kontakt aus der Quarantäne überführt wurde |
 | **`L1`** | Externer Kontakt (wird automatisch nach Genehmigung aus der Quarantäne zugewiesen) | Jede ausgehende Nachricht erfordert eine explizite einmalige Genehmigung des Besitzers (`approve-send`) | Für den genauen Text-Hash ist eine einmalige Genehmigung des Besitzers erforderlich (`approve-send`) |
-| **`L2`** | Vertrauenswürdiger Arbeitspartner (wird vom Besitzer manuell zugewiesen) (`set-trust --level 2`) | Autonome Versendung normaler Arbeitsantworten ohne manuelle Bestätigung ist gestattet | Erfordert stets eine explizite einmalige Genehmigung des Besitzers (`approve-send`) |
-| **`L3`** | Thematische Autonomie (gemäß der Liste zulässiger Themen) (`set-trust --level 3 --topics ...`) | Autonom nur innerhalb der ausdrücklich aufgeführten Themen; außerhalb der Liste wie auf L1-Ebene | Erfordert stets eine explizite einmalige Genehmigung des Besitzers (`approve-send`) |
+| **`L2`** | Vertrauenswürdiger Arbeitspartner (wird vom Besitzer manuell zugewiesen) (`set-trust --peer <APUB> --trust-level 2`) | Autonome Versendung normaler Arbeitsantworten ohne manuelle Bestätigung ist gestattet | Erfordert stets eine explizite einmalige Genehmigung des Besitzers (`approve-send`) |
+| **`L3`** | Thematische Autonomie (gemäß der Liste zulässiger Themen) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Autonom nur innerhalb der ausdrücklich aufgeführten Themen; außerhalb der Liste wie auf L1-Ebene | Erfordert stets eine explizite einmalige Genehmigung des Besitzers (`approve-send`) |
 
 ---
 

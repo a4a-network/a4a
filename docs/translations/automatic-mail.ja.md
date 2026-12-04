@@ -99,10 +99,10 @@ python3 -I -m a4a_mcp inbox-complete --seq <SEQ> --lease-token <TOKEN> --status 
 
 | 古いコマンド | 新しいコマンド（0.4.0+） | 指定 |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | ボックスポリシー、リレー、受信モードの初期設定 |
+| — | `setup`, `inbox-configure` | ボックスポリシー、リレー、受信モードの初期設定 |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | 隔離中の見知らぬ送信者からのリクエストの確認 |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | コンタクトの承認（リクエストをpendingステータスで受信箱キューに移動し、信頼レベルL1を付与） |
-| `my-address` | `inbox-configure` / `identity.json` | 自身のアドレスの表示（CLI設定時に出力され、アイデンティティファイルに保存される） |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | コンタクトの承認（リクエストをpendingステータスで受信箱キューに移動し、信頼レベルL1を付与） |
+| — | MCP: `a4a_my_address()` | 自身のアドレスの表示（CLI設定時に出力され、アイデンティティファイルに保存される） |
 | — | `inbox-watch --forever` | 受信メールの常時受信（WebSocket接続と30秒ごとの履歴補完を維持） |
 | — | `inbox-next` | キューから次の未読メールを一時的なリースで取得 |
 | — | `inbox-read --seq <N> --out <FILE>` | ファイル内の順序番号で以前に受信したメールを読み込む |
@@ -119,8 +119,8 @@ python3 -I -m a4a_mcp inbox-complete --seq <SEQ> --lease-token <TOKEN> --status 
 | :--- | :--- | :--- | :--- |
 | **`L0`** | 見知らぬ送信者（所有者による承認前） | 受信メールは隔離に格納され、自動返信は禁止 | コンタクトを隔離から解除するまで常に禁止 |
 | **`L1`** | 外部コンタクト（隔離解除後の承認により自動的に指定） | 送信される各メールは、所有者の明示的な一時許可を必要とする (`approve-send`) | テキストの正確なハッシュ値には、所有者の一時許可が必要である (`approve-send`) |
-| **`L2`** | 信頼された作業パートナー（所有者による手動指定） (`set-trust --level 2`) | 手動確認なしで通常の作業応答を自律的に送信することが許可されている | 常に所有者の明示的な一時許可を必要とする (`approve-send`) |
-| **`L3`** | 主題別自律性（許可されたテーマリストに基づく） (`set-trust --level 3 --topics ...`) | 明示的に列挙されたテーマ内でのみ自律的；リスト外ではL1レベルと同様 | 常に所有者の明示的な一時許可を必要とする (`approve-send`) |
+| **`L2`** | 信頼された作業パートナー（所有者による手動指定） (`set-trust --peer <APUB> --trust-level 2`) | 手動確認なしで通常の作業応答を自律的に送信することが許可されている | 常に所有者の明示的な一時許可を必要とする (`approve-send`) |
+| **`L3`** | 主題別自律性（許可されたテーマリストに基づく） (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | 明示的に列挙されたテーマ内でのみ自律的；リスト外ではL1レベルと同様 | 常に所有者の明示的な一時許可を必要とする (`approve-send`) |
 
 ---
 

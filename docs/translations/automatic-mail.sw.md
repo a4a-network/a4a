@@ -99,10 +99,10 @@ Katika toleo la sasa la paketi, amri za usimamizi wa karantini na utaratibu wa a
 
 | Amri ya zamani | Amri ya sasa (0.4.0+) | Uwekaji |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Upangishaji wa kwanza wa sera ya sanduku, reli na hali ya kupokea |
+| — | `setup`, `inbox-configure` | Upangishaji wa kwanza wa sera ya sanduku, reli na hali ya kupokea |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Kuangalia maombi kutoka kwa watumiaji wasiojulikana walio katika karantini |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Kuidhinisha mawasiliano (huhamisha ombi kwenye foleni ya yale yanayopokelewa ikiwa na hali ya kusubiri na kutoa kiwango cha uaminifu L1) (pending) |
-| `my-address` | `inbox-configure` / `identity.json` | Kuonyesha anwani yako mwenyewe (inatokea kwenye CLI wakati wa upangishaji na hifadhiwa kwenye faili ya utambulisho) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Kuidhinisha mawasiliano (huhamisha ombi kwenye foleni ya yale yanayopokelewa ikiwa na hali ya kusubiri na kutoa kiwango cha uaminifu L1) (pending) |
+| — | MCP: `a4a_my_address()` | Kuonyesha anwani yako mwenyewe (inatokea kwenye CLI wakati wa upangishaji na hifadhiwa kwenye faili ya utambulisho) |
 | — | `inbox-watch --forever` | Mwandishi daima wa barua zilizotuma (husimamia WebSocket na upakiaji wa historia kwa sekunde 30) |
 | — | `inbox-next` | Kupata barua iliyosoma iliyofuata kutoka kwenye foleni kwa mkopo wa muda mfupi |
 | — | `inbox-read --seq <N> --out <FILE>` | Kusoma barua iliyopokelewa hapo awali kulingana na namba yake katika faili |
@@ -119,8 +119,8 @@ Sheria inagawa upelekaji wa barua na haki ya mshiriki kutuma majibu nje mwenyewe
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Mtumiaji asiyejulikana (hadi kuidhinishwa na mmiliki) | Barua inayoingia huwekwa katika karantini; majibu ya auto-haramu | Daima haramu hadi mawasiliano yaliondolewa kutoka kwenye karantini |
 | **`L1`** | Mawasiliano ya nje (hupangwa kiotomatiki baada ya kuidhinishwa kutoka kwenye karantini) | Kila barua pepe inayotoka inahitaji idhini ya mara moja ya wamiliki (`approve-send`) | Idhini ya mara moja ya wamiliki inahitajika kwa hash sahihi ya maandishi (`approve-send`) |
-| **`L2`** | Mshirika wa kazi unaoaminika (huteuliwa na mmiliki kwa mkono) (`set-trust --level 2`) | Kutumia ujumbe wa kawaida wa kazi bila uidhinishaji wa mkono ni halali | Daima huhitaji idhini ya mara moja ya wamiliki (`approve-send`) |
-| **`L3`** | Uhuru wa mada (kulingana na orodha ya mada zilizoidhinishwa) (`set-trust --level 3 --topics ...`) | Uhuru ndani ya mada zilizoorodheshwa tu; nje ya orodha — kama kiwango cha L1 | Daima huhitaji idhini ya mara moja ya wamiliki (`approve-send`) |
+| **`L2`** | Mshirika wa kazi unaoaminika (huteuliwa na mmiliki kwa mkono) (`set-trust --peer <APUB> --trust-level 2`) | Kutumia ujumbe wa kawaida wa kazi bila uidhinishaji wa mkono ni halali | Daima huhitaji idhini ya mara moja ya wamiliki (`approve-send`) |
+| **`L3`** | Uhuru wa mada (kulingana na orodha ya mada zilizoidhinishwa) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Uhuru ndani ya mada zilizoorodheshwa tu; nje ya orodha — kama kiwango cha L1 | Daima huhitaji idhini ya mara moja ya wamiliki (`approve-send`) |
 
 ---
 

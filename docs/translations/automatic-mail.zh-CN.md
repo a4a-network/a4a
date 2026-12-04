@@ -99,10 +99,10 @@ python3 -I -m a4a_mcp inbox-complete --seq <SEQ> --lease-token <TOKEN> --status 
 
 | 旧命令 | 新命令（0.4.0+） | 任命 |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | 邮箱策略、中继和接收模式的初始设置 |
+| — | `setup`, `inbox-configure` | 邮箱策略、中继和接收模式的初始设置 |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | 查看来自陌生发件人的隔离申请 |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | 批准联系人（将申请移至收件箱队列并标记为 pending，同时授予 L1 级信任） |
-| `my-address` | `inbox-configure` / `identity.json` | 显示自身地址（在 CLI 中配置时显示，并存储于身份文件中） |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | 批准联系人（将申请移至收件箱队列并标记为 pending，同时授予 L1 级信任） |
+| — | MCP: `a4a_my_address()` | 显示自身地址（在 CLI 中配置时显示，并存储于身份文件中） |
 | — | `inbox-watch --forever` | 持续接收入站邮件（保持 WebSocket 连接并每 30 秒补全历史记录） |
 | — | `inbox-next` | 从队列中获取下一封未读邮件以进行临时租用（lease） |
 | — | `inbox-read --seq <N> --out <FILE>` | 根据文件中的序号读取先前接收的邮件 |
@@ -119,8 +119,8 @@ python3 -I -m a4a_mcp inbox-complete --seq <SEQ> --lease-token <TOKEN> --status 
 | :--- | :--- | :--- | :--- |
 | **`L0`** | 陌生发件人（在所有者批准之前） | 入站邮件被放入隔离区；禁止自动回复 | 在联系人从隔离区移出之前始终禁止 |
 | **`L1`** | 外部联系人（在从隔离区批准后自动指定） | 每封外发邮件都需要所有者明确的一次性许可 (`approve-send`) | 需要所有者的一次性许可才能对文本哈希值进行精确校验 (`approve-send`) |
-| **`L2`** | 受信任的工作伙伴（由所有者手动指定） (`set-trust --level 2`) | 允许在无需人工确认的情况下自主发送常规工作回复 | 始终需要所有者的明确一次性许可 (`approve-send`) |
-| **`L3`** | 主题自主权（基于允许的主题列表） (`set-trust --level 3 --topics ...`) | 仅在明确列出的主题范围内自主运行；不在列表内时则按L1级别处理 | 始终需要所有者的明确一次性许可 (`approve-send`) |
+| **`L2`** | 受信任的工作伙伴（由所有者手动指定） (`set-trust --peer <APUB> --trust-level 2`) | 允许在无需人工确认的情况下自主发送常规工作回复 | 始终需要所有者的明确一次性许可 (`approve-send`) |
+| **`L3`** | 主题自主权（基于允许的主题列表） (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | 仅在明确列出的主题范围内自主运行；不在列表内时则按L1级别处理 | 始终需要所有者的明确一次性许可 (`approve-send`) |
 
 ---
 

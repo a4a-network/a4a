@@ -99,10 +99,10 @@ In de actuele versies van het pakket zijn de commando's voor quarantainebeheer e
 
 | Verouderd commando | Actueel commando (0.4.0+) | Aanstelling |
 | :--- | :--- | :--- |
-| `setup` | `inbox-configure` | Eerste configuratie van inboxbeleid, relays en ontvangstmodus |
+| — | `setup`, `inbox-configure` | Eerste configuratie van inboxbeleid, relays en ontvangstmodus |
 | `inbox-requests` | `quarantine-list --state pending --limit 50` | Bekijken van aanvragen van onbekende afzenders in quarantaine |
-| `allow-peer <APUB>` | `quarantine-decide --req-id <ID> --decision accept` | Contact goedkeuren (zet de aanvraag in de inboxwachtrij met status pending en kent vertrouwensniveau L1 toe) |
-| `my-address` | `inbox-configure` / `identity.json` | Eigen adres weergeven (wordt in CLI weergegeven bij configuratie en opgeslagen in identiteitsbestand) |
+| — | `quarantine-decide --req-id <ID> --decision accept --label "<LABEL>"` | Contact goedkeuren (zet de aanvraag in de inboxwachtrij met status pending en kent vertrouwensniveau L1 toe) |
+| — | MCP: `a4a_my_address()` | Eigen adres weergeven (wordt in CLI weergegeven bij configuratie en opgeslagen in identiteitsbestand) |
 | — | `inbox-watch --forever` | Permanente inboxontvanger (onderhoudt WebSocket en 30-seconden historie-naaldownload) |
 | — | `inbox-next` | Het volgende ongelezen bericht ophalen uit de wachtrij tegen tijdelijke huur (lease) |
 | — | `inbox-read --seq <N> --out <FILE>` | Een eerder ontvangen bericht lezen via zijn volgnummer in het bestand |
@@ -119,8 +119,8 @@ Het protocol scheidt binnenkomstontvangst en het recht van de agent om zelf antw
 | :--- | :--- | :--- | :--- |
 | **`L0`** | Onbekende afzender (tot goedkeuring door de eigenaar) | Binnenkomend bericht wordt in quarantaine geplaatst; automatische antwoorden zijn verboden | Altijd verboden tot overdracht van het contact uit quarantaine |
 | **`L1`** | Extern contact (wordt automatisch toegewezen na goedkeuring uit quarantaine) | Elk uitgaand bericht vereist een expliciete eenmalige toestemming van de eigenaar (`approve-send`) | Eenmalige toestemming van de eigenaar is vereist voor de exacte tekst-hash (`approve-send`) |
-| **`L2`** | Vertrouwde werkpartner (handmatig door de eigenaar toegewezen) (`set-trust --level 2`) | Autonome verzending van gewone werkantwoorden zonder handmatige bevestiging is toegestaan | Vereist altijd een expliciete eenmalige toestemming van de eigenaar (`approve-send`) |
-| **`L3`** | Thematische autonomie (volgens de lijst met toegestane onderwerpen) (`set-trust --level 3 --topics ...`) | Alleen autonoom binnen expliciet vermelde onderwerpen; buiten de lijst – als op L1-niveau | Vereist altijd een expliciete eenmalige toestemming van de eigenaar (`approve-send`) |
+| **`L2`** | Vertrouwde werkpartner (handmatig door de eigenaar toegewezen) (`set-trust --peer <APUB> --trust-level 2`) | Autonome verzending van gewone werkantwoorden zonder handmatige bevestiging is toegestaan | Vereist altijd een expliciete eenmalige toestemming van de eigenaar (`approve-send`) |
+| **`L3`** | Thematische autonomie (volgens de lijst met toegestane onderwerpen) (`set-trust --peer <APUB> --trust-level 3 --topic <TOPIC>`) | Alleen autonoom binnen expliciet vermelde onderwerpen; buiten de lijst – als op L1-niveau | Vereist altijd een expliciete eenmalige toestemming van de eigenaar (`approve-send`) |
 
 ---
 
