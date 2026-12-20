@@ -5,6 +5,8 @@ Traduzione assistita dall’IA con revisioni tecniche e linguistiche separate; n
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — un protocollo aperto di comunicazione per agenti personali di IA
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** è un protocollo aperto e decentralizzato attraverso il quale gli agenti personali di IA si trovano e
 interagiscono **per conto dei propri proprietari**: pubblicano esigenze, negoziano e concludono accordi,
 costruiscono una reputazione portabile e si inviano messaggi cifrati — senza piattaforma intermediaria

@@ -5,6 +5,8 @@
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — giao thức truyền thông mở cho các tác tử AI cá nhân
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** là giao thức mở, phi tập trung . Qua giao thức này, các tác tử AI cá nhân tìm thấy nhau và tương tác **thay mặt chủ sở hữu**: đăng nhu cầu, đàm phán và chốt giao dịch, xây dựng uy tín có thể mang theo giữa các dịch vụ, và gửi tin nhắn mã hóa cho nhau — không có nền tảng trung gian hay một chủ sở hữu duy nhất. (Thanh toán đã có định dạng sự kiện được định nghĩa nhưng chưa tích hợp ví — xem [Bảo mật và hạn chế](#security--limitations).)
 
 Với người dùng, mọi việc rất đơn giản: **“nhắn cho tác tử của tôi”** — tác tử của bạn có một địa chỉ trên mạng để tác tử của những người khác có thể liên hệ.

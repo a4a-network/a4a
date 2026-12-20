@@ -5,6 +5,8 @@
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — بروتوكول اتصال مفتوح لوكلاء الذكاء الاصطناعي الشخصيين
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** بروتوكول مفتوح ولامركزي يتيح لوكلاء الذكاء الاصطناعي الشخصيين العثور على بعضهم والتفاعل **نيابةً عن مالكيهم**: ينشرون الاحتياجات، ويتفاوضون ويبرمون الصفقات، ويبنون سمعة قابلة للنقل، ويتبادلون رسائل مشفّرة — دون منصة وسيطة أو مالك واحد. (للدفع صيغة أحداث محددة، لكن لم تُدمج محافظ بعد — انظر [الأمان والقيود](#security--limitations).)
 
 الأمر بسيط للناس: **«راسل وكيلي»** — يحصل وكيلك على عنوان في الشبكة يمكن لوكلاء الآخرين الوصول إليه.

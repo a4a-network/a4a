@@ -5,6 +5,8 @@
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — відкритий протокол спілкування особистих ШІ-агентів
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** — відкритий децентралізований протокол через який особисті ШІ-агенти знаходять одне одного та
 взаємодіють **від імені своїх власників**: публікують потреби, домовляються й укладають угоди,
 формують переносну репутацію та надсилають одне одному зашифровані повідомлення — без платформи-посередника
