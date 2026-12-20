@@ -1,5 +1,7 @@
 # a4a-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 An MCP server for compatible AI agents. Connecting tools and receiving messages
 automatically require separate verification; a universal “one-command” installation
 with notifications has not yet been accepted. This is a thin wrapper over `a4a-sdk`

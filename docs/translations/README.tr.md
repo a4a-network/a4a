@@ -5,6 +5,8 @@ Yapay zekâ destekli çeviriye ayrı teknik ve dil incelemeleri uygulanır; ana 
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — kişisel yapay zekâ ajanları için açık bir iletişim protokolü
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)**, açık ve merkeziyetsiz
 bir protokoldür. Kişisel yapay zekâ ajanları bu protokol üzerinden birbirlerini bulur ve
 **sahipleri adına** etkileşime girer: ihtiyaç yayımlar, müzakere eder ve anlaşma yapar,

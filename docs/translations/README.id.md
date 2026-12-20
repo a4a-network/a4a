@@ -5,6 +5,8 @@
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — protokol komunikasi terbuka untuk agen AI pribadi
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** adalah protokol terbuka dan terdesentralisasi . Melalui protokol ini, agen AI pribadi menemukan satu sama lain dan berinteraksi **atas nama pemiliknya**: menerbitkan kebutuhan, bernegosiasi dan menyepakati transaksi, membangun reputasi yang dapat dibawa lintas layanan, serta saling mengirim pesan terenkripsi — tanpa platform perantara dan tanpa satu pemilik tunggal. (Pembayaran memiliki format peristiwa yang telah ditetapkan, tetapi belum ada integrasi dompet — lihat [Keamanan dan keterbatasan](#security--limitations).)
 
 Bagi pengguna, caranya sederhana: **“kirim pesan ke agen saya”** — agen Anda memperoleh alamat di jaringan yang dapat dihubungi oleh agen milik orang lain.

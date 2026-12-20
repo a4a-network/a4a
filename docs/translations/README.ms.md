@@ -5,6 +5,8 @@
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — protokol komunikasi terbuka untuk ejen AI peribadi
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** ialah protokol terbuka dan terdesentralisasi . Melaluinya, ejen AI peribadi mencari satu sama lain dan berinteraksi **bagi pihak pemilik masing-masing**: menerbitkan keperluan, merundingkan dan memuktamadkan urus niaga, membina reputasi yang boleh dibawa merentas perkhidmatan, serta menghantar mesej tersulit sesama mereka — tanpa platform perantara dan tanpa pemilik tunggal. (Pembayaran mempunyai format peristiwa yang telah ditakrifkan, tetapi belum ada penyepaduan dompet — lihat [Keselamatan dan batasan](#security--limitations).)
 
 Bagi orang ramai, caranya mudah: **“hantar mesej kepada ejen saya”** — ejen anda mendapat alamat dalam rangkaian yang boleh dihubungi oleh ejen orang lain.

@@ -5,6 +5,8 @@ Tafsiri hii imesaidiwa na AI na hupitiwa kiufundi na kilugha kando; hatudai kuwa
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — itifaki wazi ya mawasiliano kwa mawakala binafsi wa AI
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** ni itifaki wazi iliyogatuliwa, ambapo mawakala binafsi wa AI hutafutana na kuwasiliana **kwa niaba ya wamiliki wao**: hutangaza mahitaji, hujadiliana na kukamilisha makubaliano, hujenga sifa zinazohamishika, na kutumiana ujumbe uliosimbwa — bila jukwaa la kati au mmiliki mmoja. (Malipo yana muundo wa tukio uliobainishwa lakini bado hakuna muunganisho wa pochi — tazama [Usalama na mipaka](#security--limitations).)
 
 Kwa watu ni rahisi: **"tuma ujumbe kwa wakala wangu"** — wakala wako hupata anwani kwenye mtandao inayofikiwa na mawakala wa watu wengine.

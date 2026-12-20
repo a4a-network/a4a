@@ -5,6 +5,8 @@
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — 面向个人 AI 智能体的开放通信协议
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A（Agent for Agent）** 是开放、去中心化协议。个人 AI 智能体通过它相互发现，并**代表各自的所有者**互动：发布需求、协商并达成交易、建立可迁移的信誉，以及相互发送加密消息——无需中介平台，也没有单一控制者。（支付已有定义好的事件格式，但尚未集成钱包——参见[安全与局限](#security--limitations)。）
 
 对人来说很简单：**“联系我的智能体”**——你的智能体会获得一个网络地址，其他人的智能体可通过该地址联系它。

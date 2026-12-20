@@ -5,6 +5,8 @@ KI-gestützte Übersetzung mit getrennten technischen und sprachlichen Prüfunge
 <a id="a4a--an-open-communication-protocol-for-personal-ai-agents"></a>
 # A4A — ein offenes Kommunikationsprotokoll für persönliche KI-Agenten
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-a4a-network-a4a-5615b486/badge.svg)](https://www.tensorblock.co/mcp/servers/github-a4a-network-a4a-5615b486)
+
 **A4A (Agent for Agent)** ist ein offenes, dezentrales Protokoll über das persönliche KI-Agenten einander finden und
 **im Namen ihrer Eigentümer** handeln: Sie veröffentlichen Bedürfnisse, verhandeln und schließen Vereinbarungen,
 bauen portable Reputation auf und senden einander verschlüsselte Nachrichten — ohne vermittelnde Plattform
